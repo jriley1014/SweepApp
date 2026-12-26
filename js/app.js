@@ -18,12 +18,19 @@
     { key: "GOLF", name: "Golf",       color: "#2f6b3a", logo: null, src: "SWEEP_GOLF" }
   ];
   const LG = {};
+  // Data files load last, so each league starts empty and is filled in once the page has loaded.
   LEAGUES.forEach(L => {
-    const d = window[L.src];
-    L.data = d && Array.isArray(d.games) ? d : { asOf: null, season: null, teams: {}, games: [] };
-    L.hasData = L.data.games.length > 0;
+    L.data = { asOf: null, season: null, teams: {}, games: [] };
+    L.hasData = false;
     LG[L.key] = L;
   });
+  function loadLeagueData() {
+    LEAGUES.forEach(L => {
+      const d = window[L.src];
+      L.data = d && Array.isArray(d.games) ? d : { asOf: null, season: null, teams: {}, games: [] };
+      L.hasData = L.data.games.length > 0;
+    });
+  }
   const leagueOf = key => LG[key];
 
   // ---- Preferences (one viewer's browser) ----
@@ -51,10 +58,12 @@
 
   // ---- View state (in memory) ----
   const view = { league: "NFL", mode: "scores", week: {}, dayOffset: 0, filter: "all" };
-  LEAGUES.forEach(L => {
-    const finals = L.data.games.filter(isFinal).map(g => g.week);
-    view.week[L.key] = finals.length ? Math.max(...finals) : null;
-  });
+  function setDefaultWeeks() {
+    LEAGUES.forEach(L => {
+      const finals = L.data.games.filter(isFinal).map(g => g.week);
+      view.week[L.key] = finals.length ? Math.max(...finals) : null;
+    });
+  }
 
   // ---- Dates ----
   const pad = n => String(n).padStart(2, "0");
@@ -375,5 +384,9 @@
     }
   });
   window.addEventListener("hashchange", render);
-  render();
+  window.addEventListener("load", () => {
+    loadLeagueData();
+    setDefaultWeeks();
+    render();
+  });
 })();
