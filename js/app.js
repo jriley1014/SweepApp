@@ -9,10 +9,10 @@
   //   games: [{id, week, type, when, away, home, awayScore, homeScore, spread}] }
   // "when" uses the format "Sat 12/26 4:30 PM" (ET).
   const LEAGUES = [
-    { key: "NFL",  name: "NFL",        color: "#013369", logo: "logos/nfl.webp", src: "SWEEP_NFL" },
-    { key: "NBA",  name: "NBA",        color: "#c9082a", logo: "logos/nba.webp", src: "SWEEP_NBA" },
-    { key: "NHL",  name: "NHL",        color: "#111111", logo: "logos/nhl.webp", src: "SWEEP_NHL" },
-    { key: "MLB",  name: "MLB",        color: "#002d72", logo: "logos/mlb.webp", src: "SWEEP_MLB" },
+    { key: "NFL",  name: "NFL",        color: "#013369", logo: "https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png", src: "SWEEP_NFL" },
+    { key: "NBA",  name: "NBA",        color: "#c9082a", logo: "https://a.espncdn.com/i/teamlogos/leagues/500/nba.png", src: "SWEEP_NBA" },
+    { key: "NHL",  name: "NHL",        color: "#111111", logo: "https://a.espncdn.com/i/teamlogos/leagues/500/nhl.png", src: "SWEEP_NHL" },
+    { key: "MLB",  name: "MLB",        color: "#002d72", logo: "https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png", src: "SWEEP_MLB" },
     { key: "CFB",  name: "College FB", color: "#1d428a", logo: null, src: "SWEEP_CFB" },
     { key: "CBB",  name: "College BB", color: "#7a1f3d", logo: null, src: "SWEEP_CBB" },
     { key: "GOLF", name: "Golf",       color: "#2f6b3a", logo: null, src: "SWEEP_GOLF" }
@@ -122,10 +122,18 @@
   }
 
   // ---- Sweeps (digest) ----
+  // League logo for a sweep; the broom stands in when there is no league logo.
+  function digestIcon(key) {
+    const L = LG[key];
+    return L && L.logo
+      ? `<img class="sweep-logo" src="${L.logo}" alt="${esc(L.name)}">`
+      : `<span class="sweep-logo broom" aria-hidden="true">${BROOM}</span>`;
+  }
   function screenDigest() {
     const bullets = D.bullets.map((b, i) => `
       <details class="bullet" style="--i:${i}">
         <summary>
+          ${digestIcon(b.league)}
           <div><div class="hl">${esc(b.headline)}</div><div class="sm">${esc(b.summary)}</div></div>
           <span class="chev">▼</span>
         </summary>

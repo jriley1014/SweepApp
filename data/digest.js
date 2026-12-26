@@ -6,6 +6,7 @@ window.SWEEP_DIGEST = {
   bullets: [
     {
       headline: "NFL Week 16 Christmas games are done, and the playoff race is tightening",
+      league: "NFL",
       summary: "Christmas slate recap, with Week 17 playoff implications ahead.",
       details: "CBS Sports' newsletter recaps the Christmas games and previews the weekend, which includes several games that matter for playoff seeding.",
       source: "CBS Sports",
@@ -14,6 +15,7 @@ window.SWEEP_DIGEST = {
     },
     {
       headline: "Nikola Jokić posted a Christmas triple-double",
+      league: "NBA",
       summary: "Christmas NBA game highlight.",
       details: "Same CBS Sports newsletter. Game details are not in our data yet.",
       source: "CBS Sports",
@@ -22,6 +24,7 @@ window.SWEEP_DIGEST = {
     },
     {
       headline: "College sports: eligibility chaos, and Congress steps in",
+      league: "",
       summary: "AP's year-end look at college sports governance.",
       details: "An AP story moved Dec. 23 describes eligibility disputes, expulsion threats, and Congress taking a larger role in college sports.",
       source: "AP via World Baseball",
@@ -30,6 +33,7 @@ window.SWEEP_DIGEST = {
     },
     {
       headline: "Netflix won U.S. rights to stream the 2030 and 2034 men's World Cups",
+      league: "",
       summary: "FIFA media rights announcement.",
       details: "FIFA announced the rights decision, which was reported in the AP sports digest. The announcement date is not confirmed in our source.",
       source: "AP via World Baseball",
