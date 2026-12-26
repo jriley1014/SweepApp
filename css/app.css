@@ -21,6 +21,9 @@ header .title.green { color:#0f5a2c; }
 
 .col { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; }
 .grid { display:block; }
+.lg-row { display:none; }
+.chip.soon { opacity:.5; }
+.toolbar { display:block; }
 .gi { min-width:0; }
 .content { flex:1; overflow-y:auto; padding:14px 14px calc(84px + env(safe-area-inset-bottom, 0px)); }
 .screen { animation: screenIn .45s cubic-bezier(.2,.7,.2,1) both; }
@@ -125,7 +128,7 @@ tr:last-child td { border-bottom:0; }
 .switch-row.on .pip::after { transform:translateX(18px); }
 
 /* Bottom tabs: four equal columns, line icons, one green marker on the active tab */
-nav { position:absolute; bottom:0; left:0; right:0; height:calc(64px + env(safe-area-inset-bottom, 0px)); padding-bottom:env(safe-area-inset-bottom, 0px); background:#fff; display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid #e5e7eb; }
+nav { position:absolute; z-index:10; bottom:0; left:0; right:0; height:calc(64px + env(safe-area-inset-bottom, 0px)); padding-bottom:env(safe-area-inset-bottom, 0px); background:#fff; display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid #e5e7eb; }
 nav a.tab { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; text-decoration:none; color:#7d877f; font:600 12px/1 Barlow,sans-serif; -webkit-tap-highlight-color:transparent; }
 nav a.tab .ni { width:24px; height:24px; display:block; }
 nav a.tab .ni svg { width:24px; height:24px; display:block; }
@@ -134,23 +137,31 @@ nav a.tab.on::before { content:""; position:absolute; top:-1px; left:32%; right:
 nav a.tab:active { opacity:.6; }
 
 
-/* Desktop: sidebar nav on the left, wider content in a grid. Phones keep the layout above. */
+/* Desktop: menu across the top, leagues as a full-width row, score grids three wide. Phones keep the layout above. */
 @media (min-width:900px) {
-  .phone { width:100%; max-width:1280px; height:100vh; height:100dvh; margin:0 auto; border-radius:0; box-shadow:none; flex-direction:row; }
-  .col { height:100%; }
-  header { padding:22px 36px 18px; }
-  .content { padding:24px 36px 40px; }
-  nav { position:static; height:auto; width:208px; flex-shrink:0; display:flex; flex-direction:column; gap:4px; padding:24px 14px; background:#fff; border-top:0; border-right:1px solid #e5e7eb; }
-  nav a.tab { flex-direction:row; justify-content:flex-start; gap:12px; font:600 16px/1 Barlow,sans-serif; padding:12px 14px; border-radius:12px; color:var(--muted); }
-  nav a.tab .ni, nav a.tab .ni svg { width:22px; height:22px; }
-  nav a.tab.on { background:#e8f5ec; color:var(--green); }
-  nav a.tab.on::before { top:10px; bottom:10px; left:0; right:auto; width:3px; height:auto; border-radius:0 3px 3px 0; }
+  .phone { width:100%; max-width:none; height:100vh; height:100dvh; margin:0; border-radius:0; box-shadow:none; flex-direction:column; }
+  .col { display:contents; }
+  header { order:1; padding:20px 36px 16px; }
+  nav { order:2; position:static; height:auto; width:100%; flex-shrink:0; display:flex; flex-direction:row; align-items:stretch; gap:6px; padding:0 28px; background:#fff; border-top:0; border-bottom:1px solid #e5e7eb; }
+  nav a.tab { flex-direction:row; justify-content:center; gap:10px; font:600 16px/1 Barlow,sans-serif; padding:0 18px; height:56px; color:var(--muted); }
+  nav a.tab .ni, nav a.tab .ni svg { width:20px; height:20px; }
+  nav a.tab.on { color:var(--green); }
+  nav a.tab.on::before { top:auto; bottom:-1px; left:12px; right:12px; height:3px; width:auto; border-radius:3px 3px 0 0; }
+  main.content { order:3; min-height:0; padding:24px 36px 40px; }
+  .lg-row { display:flex; gap:8px; margin:0 0 12px; }
+  .lg-row .chip { flex:1; justify-content:center; padding:12px 10px; font-size:16px; }
+  .picker { display:none; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); column-gap:16px; align-items:start; }
+  .grid.c3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .grid .bullet, .grid .event { margin-bottom:10px; }
   .digest-date { font-size:34px; }
   .tgrid { grid-template-columns:repeat(6,1fr); }
   .stub { max-width:640px; }
-  .screen > .picker, .screen > .seg, .screen > .week-row { max-width:520px; }
+  header .title { display:none; }
+  header { padding:16px 36px; }
+  .toolbar { display:flex; align-items:center; gap:14px; margin-bottom:12px; }
+  .toolbar .seg { width:300px; flex:none; margin:0; }
+  .toolbar .week-row { flex:1; min-width:0; padding:0; flex-wrap:wrap; overflow:visible; }
 }
 
 @keyframes screenIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }

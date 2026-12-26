@@ -143,12 +143,14 @@
   // ---- Scores ----
   function leagueChips(current, onlyShown) {
     return LEAGUES.filter(L => !onlyShown || leagueShown(L.key)).map(L =>
-      `<button class="chip ${current === L.key ? "on" : ""}" data-league="${L.key}" ${L.hasData ? "" : 'data-soon="1"'}>${leagueBadge(L)} ${L.name}${L.hasData ? "" : " · soon"}</button>`
+      `<button class="chip ${current === L.key ? "on" : ""} ${L.hasData ? "" : "soon"}" data-league="${L.key}" title="${L.hasData ? "" : "Coming soon"}">${leagueBadge(L)} ${L.name}</button>`
     ).join("");
   }
   function leaguePicker() {
-    return `<label class="picker"><span class="sr">League</span><select id="leaguePick">${LEAGUES.map(L =>
+    const select = `<label class="picker"><span class="sr">League</span><select id="leaguePick">${LEAGUES.map(L =>
       `<option value="${L.key}" ${view.league === L.key ? "selected" : ""}>${L.name}${L.hasData ? "" : " (soon)"}</option>`).join("")}</select></label>`;
+    // Desktop shows the leagues as a full-width row instead of the dropdown.
+    return select + `<div class="lg-row" role="group" aria-label="Leagues">${leagueChips(view.league, true)}</div>`;
   }
   function screenScores() {
     const L = leagueOf(view.league);
@@ -176,9 +178,10 @@
     let i = 0;
     const body = Object.keys(byDay).sort().map(ds => `
       <div class="day-h">${fmtShort(ds)}</div>
-      <div class="grid">${byDay[ds].map(({ g, p }) => strip(L, g, p, i++)).join("")}</div>`).join("");
-    return `${picker}${modes}${banner}
-      <div class="week-row">${weeks}</div>
+      <div class="grid c3">${byDay[ds].map(({ g, p }) => strip(L, g, p, i++)).join("")}</div>`).join("");
+    return `${picker}
+      <div class="toolbar">${modes}<div class="week-row">${weeks}</div></div>
+      ${banner}
       ${body || '<div class="stub">No games in this week.</div>'}`;
   }
   function strip(L, g, p, i, withWhen = false) {
