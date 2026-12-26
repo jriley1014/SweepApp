@@ -109,6 +109,7 @@ function convert(key, cfg, events, previous) {
       const byName = Object.values(prevTeams).find(p => p.name === (t.shortDisplayName || t.name));
       const prev = prevTeams[abbr] || byName || {};
       teams[abbr] = {
+        id: t.id ? String(t.id) : undefined,
         name: t.shortDisplayName || t.name || abbr,
         color: t.color ? `#${t.color}` : (prev.color || "#555555"),
         alt: t.alternateColor ? `#${t.alternateColor}` : (prev.alt || "#333333"),
@@ -138,6 +139,34 @@ function convert(key, cfg, events, previous) {
   }
   games.sort((a, b) => (a.when > b.when ? 1 : -1));
   return { teams, games };
+}
+
+// College leagues: ESPN's team page says whether a team is in the top division (FBS for football,
+// Division I for basketball) and its conference, e.g. standingSummary "3rd in SEC". Results are kept
+// in the file, so only new or changed teams are fetched.
+async function enrichCollege(cfg, teams, prevTeams) {
+  if (!cfg.groups) return;
+  const todo = [];
+  for (const [abbr, t] of Object.entries(teams)) {
+    const p = prevTeams[abbr];
+    if (p && p.id === t.id && p.conf !== undefined) { t.conf = p.conf; t.d1 = p.d1; continue; }
+    if (t.id) todo.push([abbr, t]);
+  }
+  let failed = 0;
+  for (let i = 0; i < todo.length; i += 8) {
+    await Promise.all(todo.slice(i, i + 8).map(async ([abbr, t]) => {
+      try {
+        const data = await getJSON(`${ESPN}/${cfg.path}/teams/${t.id}`);
+        const team = data.team || {};
+        t.d1 = !!(team.groups && team.groups.parent && String(team.groups.parent.id) === cfg.groups);
+        const m = /\bin (.+)$/.exec(team.standingSummary || "");
+        t.conf = m ? m[1] : "Independent";
+      } catch (err) {
+        failed++;
+      }
+    }));
+  }
+  if (failed) console.warn(`  ${failed} team page(s) failed; they will be retried next sync`);
 }
 
 // ---- Write ----
@@ -188,6 +217,7 @@ async function syncLeague(key, mode) {
       teams[a] = fresh.teams[a] || prevTeams[a] || { name: a, color: "#555555", alt: "#333333", logo: null, division: "" };
     }
   }
+  await enrichCollege(cfg, teams, prevTeams);
   const out = { asOf: nowET(), season, teams, games: sortedGames };
   await mkdir(OUT_DIR, { recursive: true });
   const file = join(OUT_DIR, `${key.toLowerCase()}.js`);

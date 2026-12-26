@@ -13,8 +13,8 @@
     { key: "NBA",  name: "NBA",        color: "#c9082a", logo: "https://a.espncdn.com/i/teamlogos/leagues/500/nba.png", src: "SWEEP_NBA" },
     { key: "NHL",  name: "NHL",        color: "#111111", logo: "https://a.espncdn.com/i/teamlogos/leagues/500/nhl.png", src: "SWEEP_NHL" },
     { key: "MLB",  name: "MLB",        color: "#002d72", logo: "https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png", src: "SWEEP_MLB" },
-    { key: "CFB",  name: "College FB", color: "#1d428a", logo: null, src: "SWEEP_CFB" },
-    { key: "CBB",  name: "College BB", color: "#7a1f3d", logo: null, src: "SWEEP_CBB" },
+    { key: "CFB",  name: "College FB", color: "#1d428a", logo: null, src: "SWEEP_CFB", college: true },
+    { key: "CBB",  name: "College BB", color: "#7a1f3d", logo: null, src: "SWEEP_CBB", college: true },
     { key: "GOLF", name: "Golf",       color: "#2f6b3a", logo: null, src: "SWEEP_GOLF" }
   ];
   const LG = {};
@@ -325,17 +325,32 @@
   }
 
   // ---- Customize ----
-  function screenCustomize() {
-    const teams = [];
-    LEAGUES.forEach(L => {
-      if (!L.hasData) return;
-      Object.keys(L.data.teams).forEach(a => teams.push({ L, a }));
-    });
-    teams.sort((x, y) => team(x.L, x.a).name.localeCompare(team(y.L, y.a).name));
-    const tgrid = teams.length ? `<div class="tgrid">${teams.map(({ L, a }) => `
-      <button class="tbtn ${followed(L.key, a) ? "on" : ""}" data-team="${L.key}:${a}" aria-pressed="${followed(L.key, a)}">
+  // Teams, one dropdown per league. Inside each league, teams are grouped by division (pro) or
+  // conference (college). College shows only FBS (football) and Division I (basketball) teams.
+  function teamButton(L, a) {
+    return `<button class="tbtn ${followed(L.key, a) ? "on" : ""}" data-team="${L.key}:${a}" aria-pressed="${followed(L.key, a)}">
         ${teamLogo(L, a, "")}${esc(team(L, a).name)}
-      </button>`).join("")}</div>` : '<div class="stub">Teams appear here once a league has data.</div>';
+      </button>`;
+  }
+  function teamDropdowns() {
+    const parts = LEAGUES.filter(L => L.hasData).map(L => {
+      const teams = Object.keys(L.data.teams).filter(a => !L.college || L.data.teams[a].d1 === true);
+      const groupOf = a => L.college ? (L.data.teams[a].conf || "Other") : (L.data.teams[a].division || "Other");
+      const groups = {};
+      teams.forEach(a => (groups[groupOf(a)] = groups[groupOf(a)] || []).push(a));
+      const names = Object.keys(groups).sort();
+      const saved = teams.filter(a => followed(L.key, a)).length;
+      return `<details class="tdrop">
+        <summary>${L.name}<small>${saved ? saved + " followed · " : ""}${teams.length} teams</small></summary>
+        ${names.map(g => `<details class="tsub">
+          <summary>${esc(g)}<small>${groups[g].length}</small></summary>
+          <div class="tlist">${groups[g].sort((x, y) => team(L, x).name.localeCompare(team(L, y).name)).map(a => teamButton(L, a)).join("")}</div>
+        </details>`).join("")}
+      </details>`;
+    });
+    return parts.length ? parts.join("") : '<div class="stub">Teams appear here once a league has data.</div>';
+  }
+  function screenCustomize() {
     const leagues = LEAGUES.map(L => {
       const shown = leagueShown(L.key);
       return `<button class="switch-row ${shown ? "on" : ""}" data-hide="${L.key}" aria-pressed="${shown}">
@@ -344,8 +359,8 @@
     }).join("");
     return `
       <div class="section">Your teams</div>
-      <div class="note">Used by the My teams filter on Calendar.</div>
-      ${tgrid}
+      <div class="note">Used by the My teams filter on Calendar. Open a league to pick teams.</div>
+      ${teamDropdowns()}
       <div class="section">Leagues</div>
       <div class="note">Turn off leagues you don't want to see.</div>
       ${leagues}
