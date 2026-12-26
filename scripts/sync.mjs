@@ -112,8 +112,8 @@ function convert(key, cfg, events, previous) {
         name: t.shortDisplayName || t.name || abbr,
         color: t.color ? `#${t.color}` : (prev.color || "#555555"),
         alt: t.alternateColor ? `#${t.alternateColor}` : (prev.alt || "#333333"),
-        // NFL keeps the local logo copies; other leagues use ESPN's logo URL.
-        logo: prev.logo && key === "NFL" ? prev.logo : (t.logo || null),
+        // ESPN's logo URL for every league (the logos folder is not in the repo).
+        logo: t.logo || prev.logo || null,
         division: prev.division || (key === "NFL" ? NFL_DIVISIONS[abbr] : "") || ""
       };
       byside[c.homeAway] = { abbr, score: toNum(c.score) };

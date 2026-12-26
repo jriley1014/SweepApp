@@ -137,7 +137,7 @@
     return `
       <div class="digest-date">${fmtLong(D.date)}</div>
       <div class="digest-meta">${esc(D.updated)}. Tap a sweep for more.</div>
-      ${bullets}`;
+      <div class="grid">${bullets}</div>`;
   }
 
   // ---- Scores ----
@@ -176,7 +176,7 @@
     let i = 0;
     const body = Object.keys(byDay).sort().map(ds => `
       <div class="day-h">${fmtShort(ds)}</div>
-      ${byDay[ds].map(({ g, p }) => strip(L, g, p, i++)).join("")}`).join("");
+      <div class="grid">${byDay[ds].map(({ g, p }) => strip(L, g, p, i++)).join("")}</div>`).join("");
     return `${picker}${modes}${banner}
       <div class="week-row">${weeks}</div>
       ${body || '<div class="stub">No games in this week.</div>'}`;
@@ -189,12 +189,12 @@
     const aScore = done ? g.awayScore : "–";
     const hScore = done ? g.homeScore : "–";
     const fin = done ? "Final" : `${esc(p.weekday)} ${esc(p.time)}`;
-    return `
+    return `<div class="gi">
       <div class="strip in" style="--i:${i}" role="img" aria-label="${esc(a.name)} ${aScore}, ${esc(h.name)} ${hScore}, ${done ? "final" : esc(p.time)}">
         <div class="half a ${done && !aWin ? "lose" : ""}" style="background:${a.color}">${teamLogo(L, g.away, "")}<span class="n">${aScore}</span></div>
         <div class="half h ${done && !hWin ? "lose" : ""}" style="background:${h.color}"><span class="n">${hScore}</span>${teamLogo(L, g.home, "")}</div>
         <span class="fin">${fin}</span>
-      </div>${withWhen ? `<div class="when">${esc(a.name)} at ${esc(h.name)}</div>` : ""}`;
+      </div>${withWhen ? `<div class="when">${esc(a.name)} at ${esc(h.name)}</div>` : ""}</div>`;
   }
 
   // ---- Calendar (all leagues with data) ----
@@ -244,12 +244,12 @@
       shownEntries = entries.filter(e => e.g.spread != null && Math.abs(e.g.spread) <= 3 && !isFinal(e.g));
       note = '<div class="note">Close games: pregame spread within 3 points.</div>';
     }
-    const rows = shownEntries.map(({ L, g, p }, i) => {
+    const rows = `<div class="grid">${shownEntries.map(({ L, g, p }, i) => {
       const close = g.spread != null && Math.abs(g.spread) <= 3 && !isFinal(g) ? '<span class="close-tag">Close</span>' : "";
       return strip(L, g, p, i, true).replace('<div class="when">', `<div class="when">${close} ${esc(L.name)} · `);
-    }).join("");
+    }).join("")}</div>`;
     const empty = entries.length ? '<div class="stub">Nothing matches this filter today.</div>' : '<div class="stub">No games on this day in our data yet.</div>';
-    return `${nav}${chips}${note}${rows || empty}`;
+    return `${nav}${chips}${note}${shownEntries.length ? rows : empty}`;
   }
 
   // ---- Info: standings ----
