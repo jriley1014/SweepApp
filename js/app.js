@@ -158,17 +158,28 @@
   }
 
   // ---- Scores ----
-  function leagueChips(current, onlyShown) {
-    return LEAGUES.filter(L => !onlyShown || leagueShown(L.key)).map(L =>
-      `<button class="chip ${current === L.key ? "on" : ""} ${L.hasData ? "" : "soon"}" data-league="${L.key}" title="${L.hasData ? "" : "Coming soon"}">${leagueBadge(L)} ${L.name}</button>`
-    ).join("");
+  // League picker, styled like the CFB Hub: a row of logo tiles with a gold ring on the chosen league.
+  // Phones fold it behind a button that shows the current league.
+  let leaguesOpen = false;
+  const PRO = ["NFL", "NBA", "NHL", "MLB"];
+  function leagueTile(L, current) {
+    const art = L.logo
+      ? `<img src="${L.logo}" alt="">`
+      : `<span class="lgt-txt" style="background:${L.color}">${L.name}</span>`;
+    return `<button type="button" class="lgt ${current === L.key ? "on" : ""} ${L.hasData ? "" : "soon"}" data-league="${L.key}" aria-pressed="${current === L.key}" aria-label="${L.name}${L.hasData ? "" : ", coming soon"}" title="${L.name}${L.hasData ? "" : " (coming soon)"}"><span class="lgt-art">${art}</span></button>`;
+  }
+  function leagueTiles(current, onlyShown) {
+    const shown = LEAGUES.filter(L => !onlyShown || leagueShown(L.key));
+    const pro = shown.filter(L => PRO.includes(L.key)), more = shown.filter(L => !PRO.includes(L.key));
+    const group = (label, list) => list.length ? `<div class="cg"><span class="cgl">${label}</span>${list.map(L => leagueTile(L, current)).join("")}</div>` : "";
+    return group("Pro", pro) + (pro.length && more.length ? '<span class="csep"></span>' : "") + group("College & more", more);
   }
   function leaguePicker() {
-    const select = `<label class="picker"><span class="sr">League</span><select id="leaguePick">${LEAGUES.map(L =>
-      `<option value="${L.key}" ${view.league === L.key ? "selected" : ""}>${L.name}${L.hasData ? "" : " (soon)"}</option>`).join("")}</select></label>`;
-    // Desktop shows the leagues as a full-width row instead of the dropdown.
-    return select + `<div class="lg-row" role="group" aria-label="Leagues">${leagueChips(view.league, true)}</div>`;
+    const cur = LEAGUES.find(L => L.key === view.league) || LEAGUES[0];
+    const btn = `<button type="button" class="cbtn ${leaguesOpen ? "open" : ""}" id="lgbtn" aria-expanded="${leaguesOpen}" aria-controls="lgrow"><span class="lgt-art">${cur.logo ? `<img src="${cur.logo}" alt="">` : `<span class="lgt-txt" style="background:${cur.color}">${cur.name}</span>`}</span><span class="cbtn-name">${cur.name}${cur.hasData ? "" : " · soon"}</span><i aria-hidden="true">▼</i></button>`;
+    return `${btn}<div class="lgrow ${leaguesOpen ? "open" : ""}" id="lgrow" role="group" aria-label="Leagues">${leagueTiles(view.league, true)}</div>`;
   }
+
   function screenScores() {
     const L = leagueOf(view.league);
     const picker = leaguePicker();
@@ -353,8 +364,10 @@
 
   // ---- Events (delegated) ----
   document.addEventListener("click", e => {
+    if (e.target.closest("#lgbtn")) { leaguesOpen = !leaguesOpen; render(); return; }
     const t = e.target.closest("[data-team],[data-hide],[data-league],[data-week],[data-day],[data-filter]");
     if (!t) return;
+    if (t.dataset.league) { view.league = t.dataset.league; leaguesOpen = false; render(); return; }
     if (t.dataset.team) {
       const k = t.dataset.team;
       prefs.teams = prefs.teams.includes(k) ? prefs.teams.filter(x => x !== k) : prefs.teams.concat(k);
@@ -377,12 +390,6 @@
     render();
   });
 
-  document.addEventListener("change", e => {
-    if (e.target && e.target.id === "leaguePick") {
-      view.league = e.target.value;
-      render();
-    }
-  });
   window.addEventListener("hashchange", render);
   window.addEventListener("load", () => {
     loadLeagueData();
