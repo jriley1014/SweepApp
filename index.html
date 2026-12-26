@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWEEP</title>
+<meta name="description" content="SWEEP: a daily sports digest, scores, a calendar of what is on today, and standings.">
+<meta name="claude:search" content="SWEEP sports app webapp: a daily digest of what is going on in sports, NFL scores as team-colour score strips with logos, a calendar of today's games with filters for my teams, big events and close games, standings, and customization for followed teams and hidden leagues.">
+<meta name="theme-color" content="#0f7a3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SWEEP">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="phone">
+  <header id="hdr"></header>
+  <main class="content" id="view" tabindex="-1"></main>
+  <nav id="nav" aria-label="Main"></nav>
+</div>
+<script src="data/nfl.js"></script>
+<script src="data/digest.js"></script>
+<script src="data/events.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

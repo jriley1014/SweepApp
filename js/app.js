@@ -1,0 +1,368 @@
+(function () {
+  const $ = id => document.getElementById(id);
+  const D = window.SWEEP_DIGEST;
+  const EV = window.SWEEP_EVENTS || [];
+  const PREFS_KEY = "sweep.prefs";
+
+  // ---- Leagues. Each one reads its own data file (window.SWEEP_<KEY>), if it has one. ----
+  // Data shape (same for every league): { asOf, season, teams: {ABBR: {name, color, alt, logo, division}},
+  //   games: [{id, week, type, when, away, home, awayScore, homeScore, spread}] }
+  // "when" uses the format "Sat 12/26 4:30 PM" (ET).
+  const LEAGUES = [
+    { key: "NFL",  name: "NFL",        color: "#013369", logo: "logos/nfl.webp", src: "SWEEP_NFL" },
+    { key: "NBA",  name: "NBA",        color: "#c9082a", logo: "logos/nba.webp", src: "SWEEP_NBA" },
+    { key: "NHL",  name: "NHL",        color: "#111111", logo: "logos/nhl.webp", src: "SWEEP_NHL" },
+    { key: "MLB",  name: "MLB",        color: "#002d72", logo: "logos/mlb.webp", src: "SWEEP_MLB" },
+    { key: "CFB",  name: "College FB", color: "#1d428a", logo: null, src: "SWEEP_CFB" },
+    { key: "CBB",  name: "College BB", color: "#7a1f3d", logo: null, src: "SWEEP_CBB" },
+    { key: "GOLF", name: "Golf",       color: "#2f6b3a", logo: null, src: "SWEEP_GOLF" }
+  ];
+  const LG = {};
+  LEAGUES.forEach(L => {
+    const d = window[L.src];
+    L.data = d && Array.isArray(d.games) ? d : { asOf: null, season: null, teams: {}, games: [] };
+    L.hasData = L.data.games.length > 0;
+    LG[L.key] = L;
+  });
+  const leagueOf = key => LG[key];
+
+  // ---- Preferences (one viewer's browser) ----
+  function loadPrefs() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PREFS_KEY));
+      if (p && typeof p === "object") {
+        const teams = (Array.isArray(p.teams) ? p.teams : []).map(t => (t.includes(":") ? t : "NFL:" + t));
+        return { teams, hidden: Array.isArray(p.hidden) ? p.hidden : [] };
+      }
+    } catch (e) { /* unavailable or corrupt */ }
+    return { teams: [], hidden: [] };
+  }
+  function savePrefs() {
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) { /* ignore */ }
+  }
+  const prefs = loadPrefs();
+  const leagueShown = key => !prefs.hidden.includes(key);
+  const teamKey = (lg, a) => lg + ":" + a;
+  const followed = (lg, a) => prefs.teams.includes(teamKey(lg, a));
+
+  // ---- Game helpers ----
+  const isFinal = g => g.awayScore != null && g.homeScore != null;
+  const team = (L, a) => L.data.teams[a] || { name: a, color: "#555", alt: "#333", logo: null, division: "" };
+
+  // ---- View state (in memory) ----
+  const view = { league: "NFL", mode: "scores", week: {}, dayOffset: 0, filter: "all" };
+  LEAGUES.forEach(L => {
+    const finals = L.data.games.filter(isFinal).map(g => g.week);
+    view.week[L.key] = finals.length ? Math.max(...finals) : null;
+  });
+
+  // ---- Dates ----
+  const pad = n => String(n).padStart(2, "0");
+  const dateStr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const todayStr = () => dateStr(new Date());
+  function parseWhen(L, when) {
+    const m = String(when).match(/(\d{1,2})\/(\d{1,2}) (\d{1,2}:\d{2} [AP]M)/);
+    if (!m) return { date: "", time: when, weekday: "" };
+    const month = +m[1], day = +m[2];
+    const season = L.data.season || new Date().getFullYear();
+    const year = month >= 7 ? season : season + 1;
+    return { date: `${year}-${pad(month)}-${pad(day)}`, time: m[3] + " ET", weekday: String(when).split(" ")[0] };
+  }
+  function fmtLong(ds) {
+    const [y, m, d] = ds.split("-").map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  }
+  function fmtShort(ds) {
+    const [y, m, d] = ds.split("-").map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  }
+
+  // ---- Markup helpers ----
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function teamLogo(L, a, cls = "lg") {
+    const t = team(L, a);
+    return t.logo ? `<img class="${cls}" src="${t.logo}" alt="${esc(t.name)}">` : "";
+  }
+  function leagueBadge(L) {
+    return L.logo ? `<img class="lg" src="${L.logo}" alt="${L.name}">` : `<span class="txt-badge" style="background:${L.color}">${L.name}</span>`;
+  }
+  const BROOM = `<svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><line x1="37" y1="5" x2="25" y2="27" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M20 27 L30 27 L41 44 L9 44 Z" fill="currentColor"/><path d="M16 33 L14 43 M21 33 L20 43 M26 33 L27 43 M31 33 L34 43" stroke="#0b2a1a" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+
+  // ---- Routing (plain names only) ----
+  const ROUTES = ["digest", "scores", "calendar", "info", "customize"];
+  function route() {
+    const h = (location.hash || "#digest").slice(1).toLowerCase();
+    return ROUTES.includes(h) ? h : "digest";
+  }
+
+  // ---- Header and nav ----
+  function renderChrome(r) {
+    const titles = { digest: "", scores: "Scores", calendar: "Calendar", info: "Info", customize: "Customize" };
+    const title = r === "digest"
+      ? `<div class="title">${BROOM}Sweeps</div>`
+      : titles[r] ? `<div class="title">${titles[r]}</div>` : "";
+    $("hdr").innerHTML = `
+      <div>
+        <div class="brand">SWEEP</div>
+        ${title}
+      </div>
+      <a class="gear ${r === "customize" ? "on" : ""}" href="#customize" aria-label="Customize">⚙</a>`;
+    const line = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const ICON = {
+      digest: `<svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><line x1="37" y1="5" x2="25" y2="27" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M20 27 L30 27 L41 44 L9 44 Z"/></svg>`,
+      scores: line('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 10v4M16 10v4"/>'),
+      calendar: line('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+      info: line('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>')
+    };
+    const items = [["digest", "Sweeps"], ["scores", "Scores"], ["calendar", "Calendar"], ["info", "Info"]];
+    $("nav").innerHTML = items.map(([k, label]) => {
+      const on = r === k;
+      return `<a href="#${k}" class="tab ${on ? "on" : ""}" ${on ? 'aria-current="page"' : ""}><span class="ni">${ICON[k]}</span><span class="tl">${label}</span></a>`;
+    }).join("");
+  }
+
+  // ---- Sweeps (digest) ----
+  function screenDigest() {
+    const bullets = D.bullets.map((b, i) => `
+      <details class="bullet" style="--i:${i}">
+        <summary>
+          <div><div class="hl">${esc(b.headline)}</div><div class="sm">${esc(b.summary)}</div></div>
+          <span class="chev">▼</span>
+        </summary>
+        <div class="more">
+          <div>${esc(b.details)}</div>
+          <div class="when">Source: <a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.source)}</a>${b.dated ? "" : " · date not confirmed"}</div>
+        </div>
+      </details>`).join("");
+    return `
+      <div class="digest-date">${fmtLong(D.date)}</div>
+      <div class="digest-meta">${esc(D.updated)}. Tap a sweep for more.</div>
+      ${bullets}`;
+  }
+
+  // ---- Scores ----
+  function leagueChips(current, onlyShown) {
+    return LEAGUES.filter(L => !onlyShown || leagueShown(L.key)).map(L =>
+      `<button class="chip ${current === L.key ? "on" : ""}" data-league="${L.key}" ${L.hasData ? "" : 'data-soon="1"'}>${leagueBadge(L)} ${L.name}${L.hasData ? "" : " · soon"}</button>`
+    ).join("");
+  }
+  function leaguePicker() {
+    return `<label class="picker"><span class="sr">League</span><select id="leaguePick">${LEAGUES.map(L =>
+      `<option value="${L.key}" ${view.league === L.key ? "selected" : ""}>${L.name}${L.hasData ? "" : " (soon)"}</option>`).join("")}</select></label>`;
+  }
+  function screenScores() {
+    const L = leagueOf(view.league);
+    const picker = leaguePicker();
+    if (!leagueShown(L.key)) return `${picker}<div class="stub">${L.name} is hidden. Turn it back on in Customize.</div>`;
+    if (!L.hasData) return `${picker}<div class="stub">${L.name} scores and standings are coming soon.</div>`;
+
+    const modes = `<div class="seg" role="group" aria-label="View">
+      <button class="${view.mode === "scores" ? "on" : ""}" data-mode="scores">Scores</button>
+      <button class="${view.mode === "standings" ? "on" : ""}" data-mode="standings">Standings</button></div>`;
+    if (view.mode === "standings") return `${picker}${modes}${standingsBlocks(L, true)}`;
+
+    const today = todayStr();
+    const stale = L.data.games.some(g => !isFinal(g) && parseWhen(L, g.when).date && parseWhen(L, g.when).date < today);
+    const banner = stale ? `<div class="banner">${L.name} scores after ${esc(L.data.asOf)} aren't loaded yet, so those games show as scheduled.</div>` : "";
+    const weekNums = [...new Set(L.data.games.map(g => g.week))].sort((a, b) => a - b);
+    const cur = view.week[L.key] || weekNums[weekNums.length - 1];
+    const weeks = weekNums.map(w => `<button class="${cur === w ? "on" : ""}" data-week="${w}">W${w}</button>`).join("");
+    const games = L.data.games.filter(g => g.week === cur);
+    const byDay = {};
+    games.forEach(g => {
+      const p = parseWhen(L, g.when);
+      (byDay[p.date] = byDay[p.date] || []).push({ g, p });
+    });
+    let i = 0;
+    const body = Object.keys(byDay).sort().map(ds => `
+      <div class="day-h">${fmtShort(ds)}</div>
+      ${byDay[ds].map(({ g, p }) => strip(L, g, p, i++)).join("")}`).join("");
+    return `${picker}${modes}${banner}
+      <div class="week-row">${weeks}</div>
+      ${body || '<div class="stub">No games in this week.</div>'}`;
+  }
+  function strip(L, g, p, i, withWhen = false) {
+    const a = team(L, g.away), h = team(L, g.home);
+    const done = isFinal(g);
+    const aWin = done && g.awayScore > g.homeScore;
+    const hWin = done && g.homeScore > g.awayScore;
+    const aScore = done ? g.awayScore : "–";
+    const hScore = done ? g.homeScore : "–";
+    const fin = done ? "Final" : `${esc(p.weekday)} ${esc(p.time)}`;
+    return `
+      <div class="strip in" style="--i:${i}" role="img" aria-label="${esc(a.name)} ${aScore}, ${esc(h.name)} ${hScore}, ${done ? "final" : esc(p.time)}">
+        <div class="half a ${done && !aWin ? "lose" : ""}" style="background:${a.color}">${teamLogo(L, g.away, "")}<span class="n">${aScore}</span></div>
+        <div class="half h ${done && !hWin ? "lose" : ""}" style="background:${h.color}"><span class="n">${hScore}</span>${teamLogo(L, g.home, "")}</div>
+        <span class="fin">${fin}</span>
+      </div>${withWhen ? `<div class="when">${esc(a.name)} at ${esc(h.name)}</div>` : ""}`;
+  }
+
+  // ---- Calendar (all leagues with data) ----
+  function dayDate() {
+    const d = new Date();
+    d.setDate(d.getDate() + view.dayOffset);
+    return dateStr(d);
+  }
+  function screenCalendar() {
+    const ds = dayDate();
+    const label = view.dayOffset === 0 ? `Today · ${fmtShort(ds)}` : fmtShort(ds);
+    const filters = [["all", "All"], ["mine", "My teams"], ["events", "Big events"], ["close", "Close games"]];
+    const chips = `<div class="chips">${filters.map(([k, l]) =>
+      `<button class="chip ${view.filter === k ? "on" : ""}" data-filter="${k}">${l}</button>`).join("")}</div>`;
+    const nav = `
+      <div class="daynav">
+        <button data-day="-1" aria-label="Previous day">‹</button>
+        <div class="lbl">${label}</div>
+        <button data-day="1" aria-label="Next day">›</button>
+      </div>`;
+
+    if (view.filter === "events") {
+      const upcoming = EV.filter(e => e.when >= todayStr()).sort((x, y) => x.when.localeCompare(y.when));
+      const rows = upcoming.map(e => `
+        <div class="event">
+          <div><b>${esc(e.name)}</b><small>${esc(e.sport)} · ${esc(e.note)}</small>${e.confirmed ? "" : '<br><span class="pending">dates to confirm</span>'}</div>
+          <div class="dt">${fmtShort(e.when)}</div>
+        </div>`).join("");
+      return `${chips}<div class="section">Big events</div>${rows || '<div class="stub">No upcoming big events in the list.</div>'}`;
+    }
+
+    // Collect games from every visible league with data.
+    const entries = [];
+    LEAGUES.forEach(L => {
+      if (!L.hasData || !leagueShown(L.key)) return;
+      L.data.games.forEach(g => {
+        const p = parseWhen(L, g.when);
+        if (p.date === ds) entries.push({ L, g, p });
+      });
+    });
+    let shownEntries = entries;
+    let note = "";
+    if (view.filter === "mine") {
+      if (!prefs.teams.length) note = '<div class="note">Pick your teams in Customize to see only their games.</div>';
+      shownEntries = entries.filter(e => followed(e.L.key, e.g.away) || followed(e.L.key, e.g.home));
+    } else if (view.filter === "close") {
+      shownEntries = entries.filter(e => e.g.spread != null && Math.abs(e.g.spread) <= 3 && !isFinal(e.g));
+      note = '<div class="note">Close games: pregame spread within 3 points.</div>';
+    }
+    const rows = shownEntries.map(({ L, g, p }, i) => {
+      const close = g.spread != null && Math.abs(g.spread) <= 3 && !isFinal(g) ? '<span class="close-tag">Close</span>' : "";
+      return strip(L, g, p, i, true).replace('<div class="when">', `<div class="when">${close} ${esc(L.name)} · `);
+    }).join("");
+    const empty = entries.length ? '<div class="stub">Nothing matches this filter today.</div>' : '<div class="stub">No games on this day in our data yet.</div>';
+    return `${nav}${chips}${note}${rows || empty}`;
+  }
+
+  // ---- Info: standings ----
+  function standingsFor(L) {
+    const rec = {};
+    Object.keys(L.data.teams).forEach(a => { rec[a] = { w: 0, l: 0, t: 0 }; });
+    let last = "";
+    L.data.games.filter(g => (!g.type || g.type === "REG") && isFinal(g)).forEach(g => {
+      if (!rec[g.away] || !rec[g.home]) return;
+      const p = parseWhen(L, g.when).date;
+      if (p > last) last = p;
+      const a = rec[g.away], h = rec[g.home];
+      if (g.awayScore > g.homeScore) { a.w++; h.l++; }
+      else if (g.homeScore > g.awayScore) { h.w++; a.l++; }
+      else { a.t++; h.t++; }
+    });
+    const pct = r => (r.w + r.t / 2) / Math.max(1, r.w + r.l + r.t);
+    const groups = {};
+    Object.keys(rec).forEach(a => {
+      const div = team(L, a).division || "All teams";
+      (groups[div] = groups[div] || []).push(a);
+    });
+    const sorted = Object.keys(groups).sort().map(div => ({
+      div,
+      rows: groups[div].sort((x, y) => pct(rec[y]) - pct(rec[x]) || team(L, x).name.localeCompare(team(L, y).name))
+    }));
+    return { rec, last, sorted };
+  }
+  function standingsBlocks(L, compact) {
+    const { rec, last, sorted } = standingsFor(L);
+    const blocks = sorted.map(({ div, rows }) => `
+      <div class="div"><h3>${esc(div)}</h3>
+        <table class="${compact ? "compact" : ""}"><tr><th class="name">Team</th><th>W</th><th>L</th><th>T</th></tr>
+        ${rows.map(a => `<tr><td class="name">${teamLogo(L, a)}${esc(team(L, a).name)}</td><td>${rec[a].w}</td><td>${rec[a].l}</td><td>${rec[a].t}</td></tr>`).join("")}
+        </table></div>`).join("");
+    return `<div class="note">Based on final games through ${last ? fmtShort(last) : "the latest data"}.</div>${blocks}`;
+  }
+  function screenInfo() {
+    return `
+      <div class="section">Headlines and news</div>
+      <div class="stub">Coming later. Standings and scores now live under Scores.</div>`;
+  }
+
+  // ---- Customize ----
+  function screenCustomize() {
+    const teams = [];
+    LEAGUES.forEach(L => {
+      if (!L.hasData) return;
+      Object.keys(L.data.teams).forEach(a => teams.push({ L, a }));
+    });
+    teams.sort((x, y) => team(x.L, x.a).name.localeCompare(team(y.L, y.a).name));
+    const tgrid = teams.length ? `<div class="tgrid">${teams.map(({ L, a }) => `
+      <button class="tbtn ${followed(L.key, a) ? "on" : ""}" data-team="${L.key}:${a}" aria-pressed="${followed(L.key, a)}">
+        ${teamLogo(L, a, "")}${esc(team(L, a).name)}
+      </button>`).join("")}</div>` : '<div class="stub">Teams appear here once a league has data.</div>';
+    const leagues = LEAGUES.map(L => {
+      const shown = leagueShown(L.key);
+      return `<button class="switch-row ${shown ? "on" : ""}" data-hide="${L.key}" aria-pressed="${shown}">
+        <span>${L.name}<small>${L.hasData ? "Scores, standings and calendar" : "No data yet"}</small></span>
+        <span class="pip"></span></button>`;
+    }).join("");
+    return `
+      <div class="section">Your teams</div>
+      <div class="note">Used by the My teams filter on Calendar.</div>
+      ${tgrid}
+      <div class="section">Leagues</div>
+      <div class="note">Turn off leagues you don't want to see.</div>
+      ${leagues}
+      <div class="note">Later: show leagues only in season, or at set times.</div>`;
+  }
+
+  // ---- Render ----
+  function render() {
+    const r = route();
+    renderChrome(r);
+    const body = { digest: screenDigest, scores: screenScores, calendar: screenCalendar, info: screenInfo, customize: screenCustomize }[r];
+    const el = $("view");
+    el.scrollTop = 0;
+    el.innerHTML = `<div class="screen">${body()}</div>`;
+  }
+
+  // ---- Events (delegated) ----
+  document.addEventListener("click", e => {
+    const t = e.target.closest("[data-team],[data-hide],[data-league],[data-week],[data-day],[data-filter]");
+    if (!t) return;
+    if (t.dataset.team) {
+      const k = t.dataset.team;
+      prefs.teams = prefs.teams.includes(k) ? prefs.teams.filter(x => x !== k) : prefs.teams.concat(k);
+      savePrefs();
+    } else if (t.dataset.hide) {
+      const k = t.dataset.hide;
+      prefs.hidden = leagueShown(k) ? prefs.hidden.concat(k) : prefs.hidden.filter(x => x !== k);
+      savePrefs();
+    } else if (t.dataset.league) {
+      view.league = t.dataset.league;
+    } else if (t.dataset.mode) {
+      view.mode = t.dataset.mode;
+    } else if (t.dataset.week) {
+      view.week[view.league] = +t.dataset.week;
+    } else if (t.dataset.day) {
+      view.dayOffset += +t.dataset.day;
+    } else if (t.dataset.filter) {
+      view.filter = t.dataset.filter;
+    }
+    render();
+  });
+
+  document.addEventListener("change", e => {
+    if (e.target && e.target.id === "leaguePick") {
+      view.league = e.target.value;
+      render();
+    }
+  });
+  window.addEventListener("hashchange", render);
+  render();
+})();

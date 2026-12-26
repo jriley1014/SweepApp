@@ -1,0 +1,50 @@
+name: Sync sports data
+
+on:
+  schedule:
+    # Every 15 minutes: quick refresh of the last 3 days and next 7 days.
+    - cron: "*/15 * * * *"
+    # Once a day at 09:00 UTC: full season refresh for every league.
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-data
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Pick sync mode
+        id: mode
+        run: |
+          if [ "${{ github.event.schedule }}" = "0 9 * * *" ]; then
+            echo "args=" >> "$GITHUB_OUTPUT"
+          else
+            echo "args=--recent" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run sync
+        run: node scripts/sync.mjs ${{ steps.mode.outputs.args }}
+
+      - name: Commit changed data
+        run: |
+          git config user.name "sweep-sync"
+          git config user.email "sweep-sync@users.noreply.github.com"
+          git add data/*.js
+          if git diff --cached --quiet; then
+            echo "No data changes."
+          else
+            git commit -m "Sync sports data ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi
