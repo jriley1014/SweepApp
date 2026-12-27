@@ -389,7 +389,7 @@
         <div class="cal-body"><div class="cal-inner"><div class="tiles">${list.map(({ g, p }) => calTile(L, g, p, Math.min(idx++, 8))).join("")}</div></div></div>
       </section>`;
     }).join("");
-    const label = `${fmtShort(ds)}${ds === todayStr() ? " · Today" : ""}`;
+    const label = `${fmtShort(ds)}${ds === todayStr() ? ` <span class="cal-today-tag">Today</span>` : ""}`;
     return `<div class="cal-day"><div class="cal-dayh">${label}</div>${sections}</div>`;
   }
   function screenCalendar() {
