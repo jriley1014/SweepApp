@@ -380,12 +380,20 @@
       </div>`;
 
     if (view.filter === "events") {
-      const upcoming = EV.filter(e => e.when >= todayStr()).sort((x, y) => x.when.localeCompare(y.when));
-      const rows = upcoming.map(e => `
-        <div class="event">
-          <div><b>${esc(e.name)}</b><small>${esc(e.sport)} · ${esc(e.note)}</small>${e.confirmed ? "" : '<br><span class="pending">dates to confirm</span>'}</div>
-          <div class="dt">${fmtShort(e.when)}</div>
-        </div>`).join("");
+      const upcoming = EV.filter(e => (e.end || e.when) >= todayStr()).sort((x, y) => x.when.localeCompare(y.when));
+      const range = e => e.end && e.end !== e.when ? `${fmtShort(e.when)} – ${fmtShort(e.end)}` : fmtShort(e.when);
+      const rows = upcoming.map(e => {
+        const media = e.image
+          ? `<img class="ev-img" src="${esc(e.image)}" alt="">`
+          : `<div class="ev-img ev-ph" style="background:${esc(e.color || "#17261d")}"><span>${esc(e.sport)}</span></div>`;
+        return `<article class="ev-card">
+          ${media}
+          <div class="ev-body">
+            <div class="ev-top"><b>${esc(e.name)}</b><span class="ev-dt">${range(e)}</span></div>
+            <small>${esc(e.sport)} · ${esc(e.note || "")}</small>${e.confirmed ? "" : '<br><span class="pending">dates to confirm</span>'}
+          </div>
+        </article>`;
+      }).join("");
       return `${chips}<div class="section">Big events</div>${rows || '<div class="stub">No upcoming big events in the list.</div>'}`;
     }
 

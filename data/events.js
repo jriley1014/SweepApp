@@ -1,9 +1,24 @@
 // Hand-kept list of big events for the Calendar's "Big events" filter.
-// Dates marked confirmed:false still need checking before we rely on them.
+// when = start date, end = last day (optional). image = preview picture path (optional; a colored card shows until one is added).
+// Dates marked confirmed:false are estimates and still need checking before we rely on them.
 window.SWEEP_EVENTS = [
-  { name: "NFL Playoffs begin", sport: "NFL", when: "2027-01-16", note: "Wild Card round, approximate. Dates to confirm.", confirmed: false },
-  { name: "The Masters", sport: "Golf", when: "2027-04-08", note: "Augusta National. Dates to confirm.", confirmed: false },
-  { name: "PGA Championship", sport: "Golf", when: "2027-05-13", note: "Dates to confirm.", confirmed: false },
-  { name: "U.S. Open (golf)", sport: "Golf", when: "2027-06-17", note: "Dates to confirm.", confirmed: false },
-  { name: "The Open Championship", sport: "Golf", when: "2027-07-15", note: "Dates to confirm.", confirmed: false }
+  { name: "CFP quarterfinals", sport: "College FB", when: "2026-12-31", end: "2027-01-01", color: "#1d428a", note: "College Football Playoff. Dates to confirm.", confirmed: false },
+  { name: "CFP semifinals", sport: "College FB", when: "2027-01-08", end: "2027-01-09", color: "#1d428a", note: "College Football Playoff. Dates to confirm.", confirmed: false },
+  { name: "CFP National Championship", sport: "College FB", when: "2027-01-19", color: "#1d428a", note: "Championship game. Dates to confirm.", confirmed: false },
+  { name: "NFL Playoffs begin", sport: "NFL", when: "2027-01-16", end: "2027-01-17", color: "#013369", note: "Wild Card round. Dates to confirm.", confirmed: false },
+  { name: "Super Bowl LXI", sport: "NFL", when: "2027-02-14", color: "#013369", note: "Championship game. Dates to confirm.", confirmed: false },
+  { name: "March Madness", sport: "College BB", when: "2027-03-16", end: "2027-04-05", color: "#7a1f3d", note: "NCAA tournament, first four to championship. Dates to confirm.", confirmed: false },
+  { name: "MLB Opening Day", sport: "MLB", when: "2027-03-25", color: "#002d72", note: "Dates to confirm.", confirmed: false },
+  { name: "The Masters", sport: "Golf", when: "2027-04-08", end: "2027-04-11", color: "#2f6b3a", note: "Augusta National. Dates to confirm.", confirmed: false },
+  { name: "PGA Championship", sport: "Golf", when: "2027-05-13", end: "2027-05-16", color: "#2f6b3a", note: "Dates to confirm.", confirmed: false },
+  { name: "Stanley Cup Final", sport: "NHL", when: "2027-06-01", end: "2027-06-15", color: "#111111", note: "Championship series. Dates to confirm.", confirmed: false },
+  { name: "NBA Finals", sport: "NBA", when: "2027-06-03", end: "2027-06-16", color: "#c9082a", note: "Championship series. Dates to confirm.", confirmed: false },
+  { name: "U.S. Open (golf)", sport: "Golf", when: "2027-06-17", end: "2027-06-20", color: "#2f6b3a", note: "Dates to confirm.", confirmed: false },
+  { name: "The Open Championship", sport: "Golf", when: "2027-07-15", end: "2027-07-18", color: "#2f6b3a", note: "Dates to confirm.", confirmed: false },
+  { name: "College football season starts", sport: "College FB", when: "2027-08-28", color: "#1d428a", note: "Week 0. Dates to confirm.", confirmed: false },
+  { name: "NFL season kickoff", sport: "NFL", when: "2027-09-09", color: "#013369", note: "Dates to confirm.", confirmed: false },
+  { name: "World Series", sport: "MLB", when: "2027-10-26", end: "2027-11-01", color: "#002d72", note: "Championship series. Dates to confirm.", confirmed: false },
+  { name: "NHL season starts", sport: "NHL", when: "2027-10-07", color: "#111111", note: "Dates to confirm.", confirmed: false },
+  { name: "NBA season starts", sport: "NBA", when: "2027-10-19", color: "#c9082a", note: "Dates to confirm.", confirmed: false },
+  { name: "College basketball season starts", sport: "College BB", when: "2027-11-09", color: "#7a1f3d", note: "Dates to confirm.", confirmed: false }
 ];

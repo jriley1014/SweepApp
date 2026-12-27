@@ -308,3 +308,14 @@ nav a.tab:active { opacity:.6; }
 /* Larger tap targets for chips and tiles. */
 .chip { min-height:40px; }
 .ltile-btn { width:34px; height:34px; font-size:20px; top:-9px; right:-9px; }
+
+/* Big events cards. */
+.ev-card { background:var(--card); border-radius:14px; overflow:hidden; margin-bottom:12px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+.ev-img { display:block; width:100%; aspect-ratio:16/7; object-fit:cover; }
+.ev-ph { display:flex; align-items:flex-end; padding:10px 12px; color:#fff; }
+.ev-ph span { font:800 14px/1 Barlow,sans-serif; letter-spacing:.12em; text-transform:uppercase; opacity:.85; }
+.ev-body { padding:10px 12px 12px; }
+.ev-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+.ev-top b { font-size:17px; }
+.ev-dt { font:800 16px/1 "Barlow Condensed",sans-serif; white-space:nowrap; color:var(--green); }
+.ev-body small { color:var(--muted); font-size:13px; }
