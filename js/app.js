@@ -363,19 +363,30 @@
   // ---- Calendar (all leagues with data) ----
   // Calendar: a continuous list of days that have games, starting at a chosen date.
   const openGames = new Set();  // score games the viewer opened for details
-  const calOpen = new Set();   // league sections the viewer opened, keyed by day and league
+  const calClosed = new Set(); // league sections the viewer closed (all sections start open), keyed by day and league
   const addDays = (ds, n) => { const d = new Date(ds + "T12:00:00"); d.setDate(d.getDate() + n); return dateStr(d); };
+  // Calendar tile: team-colored bars with logos, score on the right, status underneath. Three across.
+  function calTile(L, g, p, i) {
+    const a = team(L, g.away), h = team(L, g.home);
+    const done = isFinal(g), live = g.status === "live";
+    const showScore = done || live;
+    const aLose = done && !(g.awayScore > g.homeScore);
+    const hLose = done && !(g.homeScore > g.awayScore);
+    const bar = (t, abbr, score, lose) => `<div class="tb ${lose ? "lose" : ""}" style="background:${t.color}">${teamLogo(L, abbr, "tlogo")}<span class="tn">${esc(abbr)}</span>${showScore ? `<span class="ts">${score ?? 0}</span>` : ""}</div>`;
+    const foot = done ? "Final" : live ? esc(g.liveDetail || "Live") : `${esc(p.weekday)} ${esc(p.time)}`;
+    return `<div class="tile ${live ? "live" : ""}" style="--i:${i}" role="img" aria-label="${esc(a.name)} ${g.awayScore ?? ""}, ${esc(h.name)} ${g.homeScore ?? ""}, ${esc(foot)}">${bar(a, g.away, g.awayScore, aLose)}${bar(h, g.home, g.homeScore, hLose)}<span class="tf ${live ? "live" : ""}">${foot}</span></div>`;
+  }
   function calDaySection(ds, entries) {
     let shownL = 0, idx = 0;
     const sections = LEAGUES.filter(L => entries.some(e => e.L === L)).map(L => {
       const list = entries.filter(e => e.L === L);
       const key = `${ds}|${L.key}`;
-      const open = calOpen.has(key);
+      const open = !calClosed.has(key);
       return `<section class="cal-sec ${open ? "" : "closed"}" style="--lc:${L.color};--i:${Math.min(shownL++, 8)}">
         <button type="button" class="cal-h" data-cal="${esc(key)}" aria-expanded="${open}">
           <span class="cal-name">${leagueBadge(L)}${esc(L.name)}</span><span class="cal-count">${list.length} ${list.length === 1 ? "game" : "games"}</span><i aria-hidden="true">▾</i>
         </button>
-        <div class="cal-body"><div class="cal-inner"><div class="grid">${list.map(({ g, p }) => strip(L, g, p, Math.min(idx++, 8), false)).join("")}</div></div></div>
+        <div class="cal-body"><div class="cal-inner"><div class="tiles">${list.map(({ g, p }) => calTile(L, g, p, Math.min(idx++, 8))).join("")}</div></div></div>
       </section>`;
     }).join("");
     const label = `${fmtShort(ds)}${ds === todayStr() ? " · Today" : ""}`;
@@ -557,8 +568,8 @@
     }
     if (t.dataset.cal) {
       // Toggle in place (no re-render) so the CSS transition can run.
-      const k = t.dataset.cal, nowOpen = !calOpen.has(k);
-      nowOpen ? calOpen.add(k) : calOpen.delete(k);
+      const k = t.dataset.cal, nowOpen = calClosed.has(k);
+      nowOpen ? calClosed.delete(k) : calClosed.add(k);
       t.closest(".cal-sec").classList.toggle("closed", !nowOpen);
       t.setAttribute("aria-expanded", String(nowOpen));
       return;
