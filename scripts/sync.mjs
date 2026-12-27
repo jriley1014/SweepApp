@@ -91,6 +91,29 @@ async function fetchDays(cfg, from, to, concurrency = 6) {
   return [...events.values()];
 }
 
+// Offseason: when nothing is scheduled in the window, look ahead for the next regular-season game.
+async function findNextGame(cfg, from, maxDays = 200) {
+  for (let offset = 0; offset < maxDays; offset += 8) {
+    const days = [];
+    for (let k = offset; k < offset + 8 && k < maxDays; k++) days.push(addDays(from.y, from.m, from.d, k));
+    const found = await Promise.all(days.map(async day => {
+      try {
+        const data = await getJSON(`${ESPN}/${cfg.path}/scoreboard?dates=${ymd(day.y, day.m, day.d)}${cfg.groups ? `&groups=${cfg.groups}` : ""}`);
+        return (data.events || []).filter(ev => ev.season && ev.season.type === 2 && (ev.competitions || [])[0]).sort((a, b) => (a.date > b.date ? 1 : -1))[0] || null;
+      } catch (err) {
+        return null;
+      }
+    }));
+    const ev = found.filter(Boolean).sort((a, b) => (a.date > b.date ? 1 : -1))[0];
+    if (ev) {
+      const comp = ev.competitions[0];
+      const side = h => (comp.competitors || []).find(c => c.homeAway === h);
+      return { date: ev.date, away: side("away").team.abbreviation, home: side("home").team.abbreviation };
+    }
+  }
+  return null;
+}
+
 // ---- Convert ----
 const toNum = s => (s === undefined || s === null || s === "" ? null : Number(s));
 function convert(key, cfg, events, previous) {
@@ -219,6 +242,15 @@ async function syncLeague(key, mode) {
   }
   await enrichCollege(cfg, teams, prevTeams);
   const out = { asOf: nowET(), season, teams, games: sortedGames };
+  // Nothing scheduled in the next two weeks: show the next regular-season game (kept between runs).
+  const nowMs = Date.now();
+  const upcoming = events.some(ev => new Date(ev.date).getTime() > nowMs);
+  if (!upcoming && mode === "full") {
+    const next = await findNextGame(cfg, addDays(e.y, e.m, e.d, 15));
+    out.next = next;
+  } else if (previous && previous.next) {
+    out.next = previous.next;
+  }
   await mkdir(OUT_DIR, { recursive: true });
   const file = join(OUT_DIR, `${key.toLowerCase()}.js`);
   await writeFile(file, `window.${cfg.global} = ${JSON.stringify(out)};\n`);

@@ -12,7 +12,7 @@
     { key: "NFL",  name: "NFL",        color: "#013369", logo: "https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png", src: "SWEEP_NFL" },
     { key: "NBA",  name: "NBA",        color: "#c9082a", logo: "https://a.espncdn.com/i/teamlogos/leagues/500/nba.png", src: "SWEEP_NBA" },
     { key: "NHL",  name: "NHL",        color: "#111111", logo: "https://a.espncdn.com/i/teamlogos/leagues/500/nhl.png", src: "SWEEP_NHL" },
-    { key: "MLB",  name: "MLB",        color: "#002d72", logo: "https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png", src: "SWEEP_MLB" },
+    { key: "MLB",  name: "MLB",        color: "#002d72", logo: "https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png", src: "SWEEP_MLB", calendarYear: true },
     { key: "CFB",  name: "College FB", color: "#1d428a", logo: null, src: "SWEEP_CFB", college: true },
     { key: "CBB",  name: "College BB", color: "#7a1f3d", logo: null, src: "SWEEP_CBB", college: true },
     { key: "GOLF", name: "Golf",       color: "#2f6b3a", logo: null, src: "SWEEP_GOLF" }
@@ -90,7 +90,7 @@
     if (!m) return { date: "", time: when, weekday: "" };
     const month = +m[1], day = +m[2];
     const season = L.data.season || new Date().getFullYear();
-    const year = month >= 7 ? season : season + 1;
+    const year = L.calendarYear || month >= 7 ? season : season + 1;
     return { date: `${year}-${pad(month)}-${pad(day)}`, time: m[3] + " ET", weekday: String(when).split(" ")[0] };
   }
   function fmtLong(ds) {
@@ -204,19 +204,49 @@
     return `${btn}<div class="lgrow ${leaguesOpen ? "open" : ""}" id="lgrow" role="group" aria-label="Leagues">${leagueTiles(view.league, true)}</div>`;
   }
 
+  // Offseason card: the champion from the last postseason game, and a countdown to the next regular-season game.
+  const CHAMP_TITLE = { MLB: "World Series", NFL: "Super Bowl", NBA: "NBA Finals", NHL: "Stanley Cup Final", CFB: "National Championship", CBB: "National Championship" };
+  function offseasonCard(L) {
+    if (inSeason(L)) return "";
+    const post = L.data.games.filter(g => g.type === "POST" && isFinal(g));
+    let champ = "";
+    if (post.length) {
+      const last = post.slice().sort((a, b) => (parseWhen(L, a.when).date < parseWhen(L, b.when).date ? -1 : 1)).pop();
+      const pair = [last.away, last.home];
+      const series = post.filter(g => pair.includes(g.away) && pair.includes(g.home));
+      const wins = {};
+      pair.forEach(t => (wins[t] = 0));
+      series.forEach(g => { wins[g.awayScore > g.homeScore ? g.away : g.home]++; });
+      const [w, l] = pair.slice().sort((a, b) => wins[b] - wins[a]);
+      const score = series.length > 1 ? `${wins[w]}–${wins[l]}` : `${w === last.away ? last.awayScore : last.homeScore}–${w === last.away ? last.homeScore : last.awayScore}`;
+      champ = `<div class="os-champ"><span class="os-title">${CHAMP_TITLE[L.key] || "Champion"}</span>${teamLogo(L, w, "")}<b>${esc(team(L, w).name)}</b><span>won ${score}</span></div>`;
+    }
+    const nx = L.data.next;
+    let next = "";
+    if (nx) {
+      const when = new Date(nx.date);
+      const days = Math.max(0, Math.ceil((when - Date.now()) / 864e5));
+      const at = when.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      next = `<div class="os-next"><div class="os-days"><b>${days}</b><span>${days === 1 ? "day" : "days"} until the next game</span></div>
+        <div class="os-when">${esc(team(L, nx.away).name)} at ${esc(team(L, nx.home).name)} · ${at}</div></div>`;
+    }
+    return `<div class="offseason"><div class="os-tag">Offseason</div>${champ}${next}</div>`;
+  }
   function screenScores() {
     const L = leagueOf(view.league);
     const picker = leaguePicker();
     if (!leagueShown(L.key)) return `${picker}<div class="stub">${L.name} is hidden. Turn it back on in Customize.</div>`;
     if (!L.hasData) return `${picker}<div class="stub">${L.name} scores and standings are coming soon.</div>`;
 
+    const offseason = offseasonCard(L);
     const modes = `<div class="seg" role="group" aria-label="View">
       <button class="${view.mode === "scores" ? "on" : ""}" data-mode="scores">Scores</button>
       <button class="${view.mode === "standings" ? "on" : ""}" data-mode="standings">Standings</button></div>`;
     if (view.mode === "standings") return `${picker}${modes}${standingsBlocks(L, true)}`;
 
     const today = todayStr();
-    const stale = L.data.games.some(g => !isFinal(g) && parseWhen(L, g.when).date && parseWhen(L, g.when).date < today);
+    const recent = dateStr(new Date(Date.now() - 3 * 864e5));
+    const stale = L.data.games.some(g => { const d = parseWhen(L, g.when).date; return !isFinal(g) && d && d < today && d >= recent; });
     const banner = stale ? `<div class="banner">${L.name} scores after ${esc(L.data.asOf)} aren't loaded yet, so those games show as scheduled.</div>` : "";
     const keys = [...new Set(L.data.games.map(g => weekKeyOf(L, g)))].sort((a, b) => {
       if (a === "post" || b === "post") return a === b ? 0 : a === "post" ? 1 : -1;
@@ -231,7 +261,9 @@
         cur = withResults.length ? withResults[withResults.length - 1] : keys[keys.length - 1];
       } else {
         const thisWeek = mondayOf(todayStr());
-        cur = keys.includes(thisWeek) ? thisWeek : (keys.find(k => k >= thisWeek) || keys[keys.length - 1]);
+        // This week if it has games, otherwise the next week with games, otherwise the latest week with results.
+        const finalKeys = new Set(L.data.games.filter(isFinal).map(g => weekKeyOf(L, g)));
+        cur = keys.includes(thisWeek) ? thisWeek : (keys.find(k => k > thisWeek) || keys.filter(k => finalKeys.has(k)).pop() || keys[keys.length - 1]);
       }
       view.week[L.key] = cur;
     }
@@ -246,7 +278,7 @@
     const body = Object.keys(byDay).sort().map(ds => `
       <div class="day-h">${fmtShort(ds)}</div>
       <div class="grid c3">${byDay[ds].map(({ g, p }) => strip(L, g, p, i++)).join("")}</div>`).join("");
-    return `${picker}
+    return `${picker}${offseason}
       <div class="toolbar">${modes}<div class="week-row">${weeks}</div></div>
       ${banner}
       ${body || '<div class="stub">No games in this week.</div>'}`;

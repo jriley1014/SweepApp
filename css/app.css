@@ -217,3 +217,14 @@ nav a.tab:active { opacity:.6; }
 .tsub > summary::-webkit-details-marker { display:none; }
 .tlist { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:4px 0 10px; }
 @media (min-width:900px) { .tlist { grid-template-columns:repeat(6,1fr); } }
+
+/* Offseason card (scores page). */
+.offseason { background:linear-gradient(135deg,#17261d,#0b1510); color:#fff; border-radius:16px; padding:16px 18px; margin:0 0 14px; }
+.os-tag { font:800 12px/1 Barlow,sans-serif; letter-spacing:.12em; text-transform:uppercase; opacity:.7; }
+.os-champ { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; font:700 17px/1.2 Barlow,sans-serif; margin:12px 0 4px; }
+.os-champ .os-title { font:800 13px/1 Barlow,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--gold); }
+.os-champ img { width:30px; height:30px; object-fit:contain; }
+.os-next { margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,.14); }
+.os-days b { font:800 48px/1 "Barlow Condensed",sans-serif; margin-right:8px; }
+.os-days span { font:600 16px Barlow,sans-serif; opacity:.85; }
+.os-when { font:600 14px Barlow,sans-serif; opacity:.75; margin-top:4px; }
