@@ -39,20 +39,21 @@
       const p = JSON.parse(localStorage.getItem(PREFS_KEY));
       if (p && typeof p === "object") {
         const teams = (Array.isArray(p.teams) ? p.teams : []).map(t => (t.includes(":") ? t : "NFL:" + t));
-        return { teams, hidden: Array.isArray(p.hidden) ? p.hidden : [], cbbPower: !!p.cbbPower };
+        return { teams, hidden: Array.isArray(p.hidden) ? p.hidden : [] };
       }
     } catch (e) { /* unavailable or corrupt */ }
-    return { teams: [], hidden: [], cbbPower: false };
+    return { teams: [], hidden: [] };
   }
   function savePrefs() {
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) { /* ignore */ }
   }
   const prefs = loadPrefs();
   const leagueShown = key => !prefs.hidden.includes(key);
-  // College basketball can be limited to the power conferences (a game shows if either team is in one).
   const POWER = ["ACC", "Big 12", "Big East", "Big Ten", "SEC", "Pac-12"];
   const isPower = (L, a) => POWER.includes((L.data.teams[a] || {}).conf);
-  const cbbLimited = L => L.key === "CBB" && prefs.cbbPower;
+  // College basketball shows only power conferences, except during March Madness (mid-March to early April).
+  const marchMadness = () => { const md = todayStr().slice(5); return md >= "03-13" && md <= "04-10"; };
+  const cbbLimited = L => L.key === "CBB" && !marchMadness();
   const gameVisible = (L, g) => !cbbLimited(L) || isPower(L, g.away) || isPower(L, g.home);
   const teamKey = (lg, a) => lg + ":" + a;
   const followed = (lg, a) => prefs.teams.includes(teamKey(lg, a));
@@ -63,7 +64,7 @@
   const team = (L, a) => L.data.teams[a] || { name: a, color: "#555", alt: "#333", logo: null, division: "" };
 
   // ---- View state (in memory) ----
-  const view = { league: "ALL", mode: "scores", week: {}, dayOffset: 0, filter: "all" };
+  const view = { league: "ALL", mode: "scores", week: {}, filter: "all" };
   function setDefaultWeeks() {
     LEAGUES.forEach(L => { view.week[L.key] = null; });
   }
@@ -469,11 +470,6 @@
         </table></div>`).join("");
     return `<div class="note">Based on final games through ${last ? fmtShort(last) : "the latest data"}.</div>${blocks}`;
   }
-  function screenInfo() {
-    return `
-      <div class="section">Headlines and news</div>
-      <div class="stub">Coming later. Standings and scores now live under Scores.</div>`;
-  }
 
   // ---- Customize ----
   // Teams, one dropdown per league. Inside each league, teams are grouped by division (pro) or
@@ -519,9 +515,13 @@
       <div class="section">Your teams</div>
       <div class="note">Used by the My teams filter on Calendar. Open a league to pick teams.</div>
       ${teamDropdowns()}
-      <div class="section">College basketball</div>
-      <button class="switch-row ${prefs.cbbPower ? "on" : ""}" data-power="1" aria-pressed="${!!prefs.cbbPower}">
-        <span>Power conferences only<small>ACC, Big Ten, Big 12, Big East, SEC, Pac-12</small></span><span class="pip"></span></button>`;
+      <div class="section">My leagues</div>
+      ${mine.length ? `<div class="ltile-grid">${mine.map(tile).join("")}</div>` : '<div class="note">Add a league below to see it here.</div>'}
+      <div class="section">Additional leagues</div>
+      ${extra.length ? `<div class="ltile-grid">${extra.map(tile).join("")}</div>` : '<div class="note">All leagues are in My leagues.</div>'}
+      <div class="section">Your teams</div>
+      <div class="note">Used by the My teams filter on Calendar. Open a league to pick teams.</div>
+      ${teamDropdowns()}`;
   }
 
   // ---- Render ----
@@ -535,7 +535,9 @@
     const same = r === lastRoute;
     lastRoute = r;
     if (!same) el.scrollTop = 0;
-    el.innerHTML = `<div class="screen ${same ? "still" : ""}">${body()}</div>`;
+    const stamp = liveStamp && anyLive() && (r === "scores" || r === "calendar")
+      ? `<div class="note live-stamp">Live scores updated ${liveStamp.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</div>` : "";
+    el.innerHTML = `<div class="screen ${same ? "still" : ""}">${stamp}${body()}</div>`;
     // Keep the chosen week visible in a long, sideways-scrolling week row.
     const on = el.querySelector(".week-row .on");
     if (on && on.parentNode) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.clientWidth / 2 + on.offsetWidth / 2;
@@ -544,7 +546,7 @@
   // ---- Events (delegated) ----
   document.addEventListener("click", e => {
     if (e.target.closest("#lgbtn")) { leaguesOpen = !leaguesOpen; render(); return; }
-    const t = e.target.closest("[data-team],[data-hide],[data-league],[data-week],[data-day],[data-filter],[data-cal],[data-gx],[data-power],[data-today],[data-more]");
+    const t = e.target.closest("[data-team],[data-hide],[data-league],[data-week],[data-filter],[data-cal],[data-gx],[data-today],[data-more]");
     if (!t) return;
     if (t.dataset.gx) {
       const k = t.dataset.gx, nowOpen = !openGames.has(k);
@@ -571,9 +573,6 @@
       view.calDays = null;
     } else if (t.dataset.more) {
       view.calDays = (view.calDays || 60) + 60;
-    } else if (t.dataset.power) {
-      prefs.cbbPower = !prefs.cbbPower;
-      savePrefs();
     } else if (t.dataset.hide) {
       const k = t.dataset.hide;
       prefs.hidden = leagueShown(k) ? prefs.hidden.concat(k) : prefs.hidden.filter(x => x !== k);
@@ -584,8 +583,6 @@
       view.mode = t.dataset.mode;
     } else if (t.dataset.week) {
       view.week[view.league] = t.dataset.week;
-    } else if (t.dataset.day) {
-      view.dayOffset += +t.dataset.day;
     } else if (t.dataset.filter) {
       view.filter = t.dataset.filter;
     }
@@ -632,6 +629,65 @@
     refreshData().finally(() => { ptrBusy = false; setPtr(0); });
   });
 
+  // ---- Live scores: ask ESPN directly while games are on, so scores don't wait for the sync job ----
+  const ESPN_API = "https://site.api.espn.com/apis/site/v2/sports";
+  const ESPN_PATH = { NFL: "football/nfl", NBA: "basketball/nba", NHL: "hockey/nhl", MLB: "baseball/mlb", CFB: "football/college-football", CBB: "basketball/mens-college-basketball" };
+  const ESPN_GROUP = { CFB: "80", CBB: "50" };
+  let liveStamp = null;
+  let liveTimer = null;
+  const etDate = () => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+    return `${p.year}${p.month}${p.day}`;
+  };
+  const anyLive = () => LEAGUES.some(L => L.hasData && L.data.games.some(g => g.status === "live"));
+  async function refreshLive() {
+    const today = todayStr();
+    const targets = LEAGUES.filter(L => ESPN_PATH[L.key] && L.hasData && leagueShown(L.key)
+      && L.data.games.some(g => g.status === "live" || (parseWhen(L, g.when).date === today && !isFinal(g))));
+    if (!targets.length) return;
+    let changed = false;
+    await Promise.all(targets.map(async L => {
+      const group = ESPN_GROUP[L.key] ? `&groups=${ESPN_GROUP[L.key]}` : "";
+      try {
+        const res = await fetch(`${ESPN_API}/${ESPN_PATH[L.key]}/scoreboard?dates=${etDate()}${group}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const json = await res.json();
+        const byId = new Map(L.data.games.map(g => [String(g.id), g]));
+        (json.events || []).forEach(ev => {
+          const g = byId.get(String(ev.id));
+          const comp = ev.competitions && ev.competitions[0];
+          if (!g || !comp || !comp.competitors) return;
+          const side = {};
+          comp.competitors.forEach(c => { side[c.homeAway] = c; });
+          if (!side.home || !side.away) return;
+          const st = (ev.status && ev.status.type) || {};
+          const status = st.completed ? "final" : st.state === "in" ? "live" : "scheduled";
+          const num = c => (c.score == null || c.score === "" ? null : Number(c.score));
+          const next = {
+            status,
+            awayScore: status === "scheduled" ? null : num(side.away),
+            homeScore: status === "scheduled" ? null : num(side.home),
+            liveDetail: status === "live" ? (st.shortDetail || "") : undefined
+          };
+          const before = JSON.stringify([g.status, g.awayScore, g.homeScore, g.liveDetail]);
+          Object.assign(g, next);
+          if (JSON.stringify([g.status, g.awayScore, g.homeScore, g.liveDetail]) !== before) changed = true;
+        });
+      } catch (e) { /* keep the last synced data */ }
+    }));
+    liveStamp = new Date();
+    // Redraw only the score screens, so open Settings dropdowns stay put.
+    if (changed && ["scores", "calendar"].includes(route())) render();
+  }
+  function scheduleLive() {
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(async () => {
+      if (!document.hidden) await refreshLive();
+      scheduleLive();
+    }, anyLive() ? 30000 : 180000);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshLive().then(scheduleLive); });
+
   // Date picked on the Calendar: start the list there.
   document.addEventListener("change", e => {
     if (e.target.id === "calpick" && e.target.value) { view.calStart = e.target.value; view.calDays = null; render(); }
@@ -641,5 +697,6 @@
     loadLeagueData();
     setDefaultWeeks();
     render();
+    refreshLive().finally(scheduleLive);
   });
 })();
