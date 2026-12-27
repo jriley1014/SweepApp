@@ -353,7 +353,8 @@
     d.setDate(d.getDate() + view.dayOffset);
     return dateStr(d);
   }
-  const calCollapsed = new Set();
+  // Calendar league sections start closed.
+  const calCollapsed = new Set(LEAGUES.map(L => L.key));
   const openGames = new Set();
   function screenCalendar() {
     const ds = dayDate();
