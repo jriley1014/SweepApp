@@ -239,3 +239,9 @@ nav a.tab:active { opacity:.6; }
 .cal-sec:not(.closed) .cal-h i { transform:rotate(180deg); }
 .cal-sec:not(.closed) .cal-h { margin-bottom:8px; }
 .cal-sec.closed .cal-h { margin-bottom:0; }
+
+/* Pull to refresh indicator. */
+#ptr { position:fixed; top:0; left:50%; margin-left:-18px; width:36px; height:36px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.2); display:grid; place-items:center; z-index:20; opacity:0; pointer-events:none; transform:translate(-50%,-44px); }
+#ptr i { width:18px; height:18px; border:3px solid #d8ddd9; border-top-color:var(--green); border-radius:50%; display:block; }
+#ptr.spinning i { animation:ptrspin .8s linear infinite; }
+@keyframes ptrspin { to { transform:rotate(360deg); } }

@@ -487,6 +487,46 @@
     render();
   });
 
+  // ---- Pull to refresh (touch, when the page is at the top) ----
+  function refreshData() {
+    // Re-run each data script with a fresh query string so the browser skips its cached copy.
+    const loads = [...document.querySelectorAll('script[src^="data/"]')].map(s => new Promise(done => {
+      const n = document.createElement("script");
+      n.src = s.getAttribute("src").split("?")[0] + "?t=" + Date.now();
+      n.onload = done; n.onerror = done;
+      document.body.appendChild(n);
+    }));
+    return Promise.all(loads).then(() => { loadLeagueData(); render(); });
+  }
+  const ptr = document.createElement("div");
+  ptr.id = "ptr"; ptr.setAttribute("aria-hidden", "true"); ptr.innerHTML = "<i></i>";
+  document.body.appendChild(ptr);
+  function setPtr(d, spin) {
+    ptr.style.transform = `translate(-50%, ${d - 44}px)`;
+    ptr.style.opacity = Math.min(d / 60, 1);
+    ptr.classList.toggle("spinning", !!spin);
+  }
+  let ptrY = null, ptrDist = 0, ptrBusy = false;
+  document.addEventListener("touchstart", e => {
+    const v = document.getElementById("view");
+    if (ptrBusy || (v && v.scrollTop > 0) || window.scrollY > 0) { ptrY = null; return; }
+    ptrY = e.touches[0].clientY; ptrDist = 0;
+  }, { passive: true });
+  document.addEventListener("touchmove", e => {
+    if (ptrY == null) return;
+    const dy = e.touches[0].clientY - ptrY;
+    ptrDist = dy > 0 ? Math.min(dy * 0.5, 110) : 0;
+    setPtr(ptrDist);
+  }, { passive: true });
+  document.addEventListener("touchend", () => {
+    if (ptrY == null) return;
+    const go = ptrDist >= 60;
+    ptrY = null;
+    if (!go) { setPtr(0); return; }
+    ptrBusy = true; setPtr(60, true);
+    refreshData().finally(() => { ptrBusy = false; setPtr(0); });
+  });
+
   window.addEventListener("hashchange", render);
   window.addEventListener("load", () => {
     loadLeagueData();
