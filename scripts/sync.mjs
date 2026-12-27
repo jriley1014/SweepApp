@@ -143,6 +143,8 @@ function convert(key, cfg, events, previous) {
       byside[c.homeAway] = { abbr, score: toNum(c.score) };
     }
     if (!byside.home || !byside.away) continue;
+    // ESPN lists the London Lions (not an NBA team) in some preseason games; skip them.
+    if (key === "NBA" && [byside.home.abbr, byside.away.abbr].includes("LON")) continue;
     const status = (ev.status && ev.status.type) || {};
     const oddsLine = (comp.odds || [])[0];
     const season = (ev.season || {});

@@ -358,27 +358,35 @@
   }
 
   // ---- Calendar (all leagues with data) ----
-  function dayDate() {
-    const d = new Date();
-    d.setDate(d.getDate() + view.dayOffset);
-    return dateStr(d);
+  // Calendar: a continuous list of days that have games, starting at a chosen date.
+  const openGames = new Set();  // score games the viewer opened for details
+  const calOpen = new Set();   // league sections the viewer opened, keyed by day and league
+  const addDays = (ds, n) => { const d = new Date(ds + "T12:00:00"); d.setDate(d.getDate() + n); return dateStr(d); };
+  function calDaySection(ds, entries) {
+    let shownL = 0, idx = 0;
+    const sections = LEAGUES.filter(L => entries.some(e => e.L === L)).map(L => {
+      const list = entries.filter(e => e.L === L);
+      const key = `${ds}|${L.key}`;
+      const open = calOpen.has(key);
+      return `<section class="cal-sec ${open ? "" : "closed"}" style="--lc:${L.color};--i:${Math.min(shownL++, 8)}">
+        <button type="button" class="cal-h" data-cal="${esc(key)}" aria-expanded="${open}">
+          <span class="cal-name">${leagueBadge(L)}${esc(L.name)}</span><span class="cal-count">${list.length} ${list.length === 1 ? "game" : "games"}</span><i aria-hidden="true">▾</i>
+        </button>
+        <div class="cal-body"><div class="cal-inner"><div class="grid">${list.map(({ g, p }) => strip(L, g, p, Math.min(idx++, 8), false)).join("")}</div></div></div>
+      </section>`;
+    }).join("");
+    const label = `${fmtShort(ds)}${ds === todayStr() ? " · Today" : ""}`;
+    return `<div class="cal-day"><div class="cal-dayh">${label}</div>${sections}</div>`;
   }
-  // Calendar league sections start closed.
-  const calCollapsed = new Set(LEAGUES.map(L => L.key));
-  const openGames = new Set();
   function screenCalendar() {
-    const ds = dayDate();
-    const label = view.dayOffset === 0 ? `Today · ${fmtShort(ds)}` : fmtShort(ds);
     const filters = [["all", "All"], ["mine", "My teams"], ["events", "Big events"], ["close", "Close games"]];
-    const chips = `<div class="chips">${filters.map(([k, l]) =>
-      `<button class="chip ${view.filter === k ? "on" : ""}" data-filter="${k}">${l}</button>`).join("")}</div>`;
-    const nav = `
-      <div class="daynav">
-        <button data-day="-1" aria-label="Previous day">‹</button>
-        <div class="lbl">${label}</div>
-        <button data-day="1" aria-label="Next day">›</button>
+    const start = view.calStart || todayStr();
+    const calDays = view.calDays || 60;
+    const top = `<div class="cal-top">
+        <div class="cal-filters">${filters.map(([k, l]) => `<button class="chip ${view.filter === k ? "on" : ""}" data-filter="${k}">${l}</button>`).join("")}</div>
+        ${start === todayStr() ? "" : '<button class="chip cal-today" data-today="1">Today</button>'}
+        <label class="cal-pick" aria-label="Pick a date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="calpick" value="${start}"></label>
       </div>`;
-
     if (view.filter === "events") {
       const upcoming = EV.filter(e => (e.end || e.when) >= todayStr()).sort((x, y) => x.when.localeCompare(y.when));
       const range = e => e.end && e.end !== e.when ? `${fmtShort(e.when)} – ${fmtShort(e.end)}` : fmtShort(e.when);
@@ -395,43 +403,36 @@
           <div class="ev-over"><b>${esc(e.name)}</b><span>${range(e)}</span></div>
         </article>`;
       }).join("");
-      return `${chips}<div class="section">Big events</div>${rows ? `<div class="ev-grid">${rows}</div>` : '<div class="stub">No upcoming big events in the list.</div>'}`;
+      return `${top}<div class="section">Big events</div>${rows ? `<div class="ev-grid">${rows}</div>` : '<div class="stub">No upcoming big events in the list.</div>'}`;
 
     }
 
-    // Collect games from every visible league with data.
-    const entries = [];
+    // Collect games from every visible league, from the start date for a stretch of days.
+    const end = addDays(start, calDays - 1);
+    const days = {};
     LEAGUES.forEach(L => {
       if (!L.hasData || !leagueShown(L.key)) return;
       L.data.games.forEach(g => {
         if (!gameVisible(L, g)) return;
         const p = parseWhen(L, g.when);
-        if (p.date === ds) entries.push({ L, g, p });
+        if (!p.date || p.date < start || p.date > end) return;
+        (days[p.date] = days[p.date] || []).push({ L, g, p });
       });
     });
-    let shownEntries = entries;
     let note = "";
+    let keep = () => true;
     if (view.filter === "mine") {
       if (!prefs.teams.length) note = '<div class="note">Pick your teams in Customize to see only their games.</div>';
-      shownEntries = entries.filter(e => followed(e.L.key, e.g.away) || followed(e.L.key, e.g.home));
+      keep = e => followed(e.L.key, e.g.away) || followed(e.L.key, e.g.home);
     } else if (view.filter === "close") {
-      shownEntries = entries.filter(e => e.g.spread != null && Math.abs(e.g.spread) <= 3 && !isFinal(e.g));
+      keep = e => e.g.spread != null && Math.abs(e.g.spread) <= 3 && !isFinal(e.g);
       note = '<div class="note">Close games: pregame spread within 3 points.</div>';
     }
-    // One section per league, each collapsible. Sections start open.
-    let idx = 0, shownL = 0;
-    const rows = LEAGUES.filter(L => shownEntries.some(e => e.L === L)).map(L => {
-      const list = shownEntries.filter(e => e.L === L);
-      const closed = calCollapsed.has(L.key);
-      return `<section class="cal-sec ${closed ? "closed" : ""}" data-sec="${L.key}" style="--lc:${L.color};--i:${shownL++}">
-        <button type="button" class="cal-h" data-cal="${L.key}" aria-expanded="${!closed}">
-          <span class="cal-name">${leagueBadge(L)}${esc(L.name)}</span><span class="cal-count">${list.length} ${list.length === 1 ? "game" : "games"}</span><i aria-hidden="true">▾</i>
-        </button>
-        <div class="cal-body"><div class="cal-inner"><div class="grid">${list.map(({ g, p }) => strip(L, g, p, idx++, false)).join("")}</div></div></div>
-      </section>`;
-    }).join("");
-    const empty = entries.length ? '<div class="stub">Nothing matches this filter today.</div>' : '<div class="stub">No games on this day in our data yet.</div>';
-    return `${nav}${chips}${note}${shownEntries.length ? rows : empty}`;
+    const dayKeys = Object.keys(days).sort().filter(ds => days[ds].some(keep));
+    const body = dayKeys.map(ds => calDaySection(ds, days[ds].filter(keep))).join("");
+    const empty = dayKeys.length ? "" : '<div class="stub">No games in this stretch of days.</div>';
+    const more = `<button type="button" class="cal-more" data-more="1">Show more days</button>`;
+    return `${top}${note}${body}${empty}${more}`;
   }
 
   // ---- Info: standings ----
@@ -544,7 +545,7 @@
   // ---- Events (delegated) ----
   document.addEventListener("click", e => {
     if (e.target.closest("#lgbtn")) { leaguesOpen = !leaguesOpen; render(); return; }
-    const t = e.target.closest("[data-team],[data-hide],[data-league],[data-week],[data-day],[data-filter],[data-cal],[data-gx],[data-power]");
+    const t = e.target.closest("[data-team],[data-hide],[data-league],[data-week],[data-day],[data-filter],[data-cal],[data-gx],[data-power],[data-today],[data-more]");
     if (!t) return;
     if (t.dataset.gx) {
       const k = t.dataset.gx, nowOpen = !openGames.has(k);
@@ -555,11 +556,10 @@
     }
     if (t.dataset.cal) {
       // Toggle in place (no re-render) so the CSS transition can run.
-      const k = t.dataset.cal, nowClosed = !calCollapsed.has(k);
-      nowClosed ? calCollapsed.add(k) : calCollapsed.delete(k);
-      const sec = t.closest(".cal-sec");
-      sec.classList.toggle("closed", nowClosed);
-      t.setAttribute("aria-expanded", String(!nowClosed));
+      const k = t.dataset.cal, nowOpen = !calOpen.has(k);
+      nowOpen ? calOpen.add(k) : calOpen.delete(k);
+      t.closest(".cal-sec").classList.toggle("closed", !nowOpen);
+      t.setAttribute("aria-expanded", String(nowOpen));
       return;
     }
     if (t.dataset.league) { view.league = t.dataset.league; leaguesOpen = false; render(); return; }
@@ -567,6 +567,11 @@
       const k = t.dataset.team;
       prefs.teams = prefs.teams.includes(k) ? prefs.teams.filter(x => x !== k) : prefs.teams.concat(k);
       savePrefs();
+    } else if (t.dataset.today) {
+      view.calStart = null;
+      view.calDays = null;
+    } else if (t.dataset.more) {
+      view.calDays = (view.calDays || 60) + 60;
     } else if (t.dataset.power) {
       prefs.cbbPower = !prefs.cbbPower;
       savePrefs();
@@ -628,6 +633,10 @@
     refreshData().finally(() => { ptrBusy = false; setPtr(0); });
   });
 
+  // Date picked on the Calendar: start the list there.
+  document.addEventListener("change", e => {
+    if (e.target.id === "calpick" && e.target.value) { view.calStart = e.target.value; view.calDays = null; render(); }
+  });
   window.addEventListener("hashchange", render);
   window.addEventListener("load", () => {
     loadLeagueData();

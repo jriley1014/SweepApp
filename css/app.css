@@ -320,3 +320,15 @@ nav a.tab:active { opacity:.6; }
 .ev-over { position:absolute; left:8px; right:8px; bottom:8px; background:rgba(12,18,15,.42); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-radius:10px; padding:6px 9px; color:#fff; }
 .ev-over b { display:block; font:700 14px/1.15 Barlow,sans-serif; }
 .ev-over span { display:block; font:700 13px/1.2 "Barlow Condensed",sans-serif; letter-spacing:.02em; opacity:.92; margin-top:2px; }
+
+/* Calendar: filters across the top, a date picker beside them, and a continuous list of days. */
+.cal-top { display:flex; gap:6px; align-items:center; margin-bottom:10px; }
+.cal-filters { flex:1; min-width:0; display:flex; gap:4px; }
+.cal-filters .chip { flex:1; min-width:0; padding:7px 2px; font-size:13px; line-height:1.1; justify-content:center; text-align:center; white-space:normal; }
+.cal-today { flex:none; }
+.cal-pick { position:relative; flex:none; width:40px; height:40px; border-radius:12px; background:var(--card); display:flex; align-items:center; justify-content:center; color:var(--ink); cursor:pointer; }
+.cal-pick svg { width:22px; height:22px; }
+.cal-pick input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.cal-dayh { font:800 15px/1 "Barlow Condensed",sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:16px 2px 8px; }
+.cal-day:first-of-type .cal-dayh { margin-top:2px; }
+.cal-more { width:100%; margin:14px 0 20px; padding:12px; border:0; border-radius:12px; background:var(--card); font:700 15px Barlow,sans-serif; color:var(--green); cursor:pointer; }
