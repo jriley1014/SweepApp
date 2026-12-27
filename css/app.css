@@ -79,7 +79,7 @@ header .title.green { color:#0f5a2c; }
 .bullet summary::-webkit-details-marker { display:none; }
 .sweep-logo { width:32px; height:32px; flex:none; object-fit:contain; display:flex; align-items:center; justify-content:center; }
 .sweep-logo.broom { color:var(--green); }
-.sweep-logo.broom .mark { width:26px; height:26px; margin:0; }
+.sweep-logo.broom .mark { width:18px; height:18px; margin:0; }
 .bullet .hl { font-weight:700; font-size:16px; line-height:1.25; }
 .bullet .sm { font-size:14px; color:var(--muted); margin-top:3px; }
 .bullet .more { padding:0 14px 12px 38px; font-size:14px; color:#374151; }
