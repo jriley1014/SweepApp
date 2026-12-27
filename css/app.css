@@ -235,9 +235,9 @@ nav a.tab:active { opacity:.6; }
 .cal-h { width:100%; display:flex; align-items:center; gap:10px; min-height:46px; padding:8px 12px; background:var(--card); border:1px solid var(--line); border-radius:12px; font:700 17px Barlow,sans-serif; color:var(--ink); cursor:pointer; text-align:left; }
 .cal-name { display:flex; align-items:center; gap:8px; flex:1; min-width:0; }
 .cal-count { font:600 13px Barlow,sans-serif; color:var(--muted); }
-.cal-h i { font-style:normal; color:var(--muted); transition:transform .3s ease; }
+.cal-h i { font-style:normal; color:var(--muted); transition:transform .5s ease; }
 .cal-sec:not(.closed) .cal-h i { transform:rotate(180deg); }
-.cal-body { display:grid; grid-template-rows:1fr; transition:grid-template-rows .3s ease, opacity .25s ease; opacity:1; }
+.cal-body { display:grid; grid-template-rows:1fr; transition:grid-template-rows .5s ease, opacity .4s ease; opacity:1; }
 .cal-sec.closed .cal-body { grid-template-rows:0fr; opacity:0; }
 .cal-inner { min-height:0; overflow:hidden; }
 .cal-inner > .grid { padding-top:8px; }
