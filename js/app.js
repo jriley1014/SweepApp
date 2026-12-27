@@ -363,7 +363,10 @@
   // ---- Calendar (all leagues with data) ----
   // Calendar: a continuous list of days that have games, starting at a chosen date.
   const openGames = new Set();  // score games the viewer opened for details
-  const calClosed = new Set(); // league sections the viewer closed (all sections start open), keyed by day and league
+  // League sections start open on today and earlier days, closed on future days. calFlip holds the sections the viewer changed from that default, keyed by day and league.
+  const calFlip = new Set();
+  const calDefaultOpen = ds => ds <= todayStr();
+  const calIsOpen = key => calDefaultOpen(key.split("|")[0]) !== calFlip.has(key);
   const addDays = (ds, n) => { const d = new Date(ds + "T12:00:00"); d.setDate(d.getDate() + n); return dateStr(d); };
   // Calendar tile: team-colored bars with logos, score on the right, status underneath. Three across.
   function calTile(L, g, p, i) {
@@ -381,7 +384,7 @@
     const sections = LEAGUES.filter(L => entries.some(e => e.L === L)).map(L => {
       const list = entries.filter(e => e.L === L);
       const key = `${ds}|${L.key}`;
-      const open = !calClosed.has(key);
+      const open = calIsOpen(key);
       return `<section class="cal-sec ${open ? "" : "closed"}" style="--lc:${L.color};--i:${Math.min(shownL++, 8)}">
         <button type="button" class="cal-h" data-cal="${esc(key)}" aria-expanded="${open}">
           <span class="cal-name">${leagueBadge(L)}${esc(L.name)}</span><span class="cal-count">${list.length} ${list.length === 1 ? "game" : "games"}</span><i aria-hidden="true">▾</i>
@@ -389,8 +392,9 @@
         <div class="cal-body"><div class="cal-inner"><div class="tiles">${list.map(({ g, p }) => calTile(L, g, p, Math.min(idx++, 8))).join("")}</div></div></div>
       </section>`;
     }).join("");
+    const allOpen = LEAGUES.filter(L => entries.some(e => e.L === L)).every(L => calIsOpen(`${ds}|${L.key}`));
     const label = `${fmtShort(ds)}${ds === todayStr() ? ` <span class="cal-today-tag">Today</span>` : ""}`;
-    return `<div class="cal-day"><div class="cal-dayh">${label}</div>${sections}</div>`;
+    return `<div class="cal-day"><div class="cal-dayh"><span class="cal-daylabel">${label}</span><button type="button" class="cal-dayall ${allOpen ? "" : "closed"}" data-calday="${esc(ds)}" aria-label="Open or close all leagues for this day"><i aria-hidden="true">▾</i></button></div>${sections}</div>`;
   }
   function screenCalendar() {
     const filters = [["all", "All"], ["mine", "My teams"], ["events", "Big events"]];
@@ -557,7 +561,7 @@
   // ---- Events (delegated) ----
   document.addEventListener("click", e => {
     if (e.target.closest("#lgbtn")) { leaguesOpen = !leaguesOpen; render(); return; }
-    const t = e.target.closest("[data-team],[data-hide],[data-league],[data-week],[data-filter],[data-cal],[data-gx],[data-today],[data-more]");
+    const t = e.target.closest("[data-team],[data-hide],[data-league],[data-week],[data-filter],[data-cal],[data-calday],[data-gx],[data-today],[data-more]");
     if (!t) return;
     if (t.dataset.gx) {
       const k = t.dataset.gx, nowOpen = !openGames.has(k);
@@ -568,10 +572,23 @@
     }
     if (t.dataset.cal) {
       // Toggle in place (no re-render) so the CSS transition can run.
-      const k = t.dataset.cal, nowOpen = calClosed.has(k);
-      nowOpen ? calClosed.delete(k) : calClosed.add(k);
+      const k = t.dataset.cal, nowOpen = !calIsOpen(k);
+      nowOpen !== calDefaultOpen(k.split("|")[0]) ? calFlip.add(k) : calFlip.delete(k);
       t.closest(".cal-sec").classList.toggle("closed", !nowOpen);
       t.setAttribute("aria-expanded", String(nowOpen));
+      return;
+    }
+    if (t.dataset.calday) {
+      // Open or close every league section for that day in place: open all unless they are all open already.
+      const day = t.closest(".cal-day"), btns = [...day.querySelectorAll(".cal-h")];
+      const target = !btns.every(b => calIsOpen(b.dataset.cal));
+      btns.forEach(b => {
+        const k = b.dataset.cal;
+        target !== calDefaultOpen(k.split("|")[0]) ? calFlip.add(k) : calFlip.delete(k);
+        b.closest(".cal-sec").classList.toggle("closed", !target);
+        b.setAttribute("aria-expanded", String(target));
+      });
+      t.closest(".cal-dayall").classList.toggle("closed", !target);
       return;
     }
     if (t.dataset.league) { view.league = t.dataset.league; leaguesOpen = false; render(); return; }

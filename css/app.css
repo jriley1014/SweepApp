@@ -299,6 +299,12 @@ nav a.tab:active { opacity:.6; }
 .cal-pick svg { width:22px; height:22px; }
 .cal-pick input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
 .cal-dayh { display:flex; align-items:center; gap:10px; font:800 22px/1 "Barlow Condensed",sans-serif; letter-spacing:.04em; text-transform:uppercase; color:var(--ink); margin:22px 2px 10px; padding-bottom:8px; border-bottom:2px solid var(--line); }
+.cal-dayh { justify-content:space-between; }
+.cal-daylabel { display:flex; align-items:center; gap:10px; }
+.cal-dayall { flex:none; width:34px; height:34px; border-radius:50%; border:0; background:var(--card); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.08); display:grid; place-items:center; cursor:pointer; }
+.cal-dayall i { transition:transform .75s cubic-bezier(.22,.61,.36,1); transform:rotate(180deg); font-style:normal; font-size:14px; }
+.cal-dayall.closed i { transform:none; }
+@media (prefers-reduced-motion: reduce) { .cal-dayall i { transition:none; } }
 .cal-today-tag { background:var(--green); color:#fff; font:800 11px/1 Barlow,sans-serif; letter-spacing:.06em; padding:4px 7px; border-radius:999px; }
 .cal-day:first-of-type .cal-dayh { margin-top:2px; }
 .cal-more { width:100%; margin:14px 0 20px; padding:12px; border:0; border-radius:12px; background:var(--card); font:700 15px Barlow,sans-serif; color:var(--green); cursor:pointer; }
