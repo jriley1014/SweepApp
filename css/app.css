@@ -285,10 +285,10 @@ nav a.tab:active { opacity:.6; }
 /* Customize: league tiles with add (+) and remove (−) badges. All tiles share one size. */
 .ltile-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px 10px; margin:4px 0 14px; }
 @media (min-width:900px) { .ltile-grid { grid-template-columns:repeat(6,1fr); } }
-.ltile { position:relative; background:var(--card); border-radius:14px; height:96px; padding:8px 6px 7px; box-shadow:0 1px 2px rgba(0,0,0,.06); display:flex; flex-direction:column; align-items:center; justify-content:space-between; animation:fadeUp .6s cubic-bezier(.22,.61,.36,1) both; animation-delay:calc(var(--i,0)*60ms); }
-.ltile-art { width:100%; height:56px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.ltile { position:relative; background:var(--card); border-radius:14px; height:80px; padding:6px 6px 6px; box-shadow:0 1px 2px rgba(0,0,0,.06); display:flex; flex-direction:column; align-items:center; justify-content:space-between; animation:fadeUp .6s cubic-bezier(.22,.61,.36,1) both; animation-delay:calc(var(--i,0)*60ms); }
+.ltile-art { width:100%; height:44px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
 .ltile-art img { height:100%; width:auto; max-width:100%; object-fit:contain; display:block; }
-.ltile-art .lgt-txt { width:52px; height:52px; border-radius:10px; font-size:11px; }
+.ltile-art .lgt-txt { width:42px; height:42px; border-radius:10px; font-size:11px; }
 .ltile-name { width:100%; font:700 12px/1.1 Barlow,sans-serif; text-align:center; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ltile-name small { display:inline-block; font:600 10px/1 Barlow,sans-serif; color:var(--muted); margin-left:4px; text-transform:uppercase; letter-spacing:.06em; }
 .ltile-btn { position:absolute; top:-7px; right:-7px; width:28px; height:28px; border-radius:50%; border:2px solid var(--card); color:#fff; font:800 18px/1 Barlow,sans-serif; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; transition:transform .35s cubic-bezier(.22,.61,.36,1); }
