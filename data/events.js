@@ -7,7 +7,7 @@ window.SWEEP_EVENTS = [
   { name: "CFP National Championship", image: "icons/events/cfp.jpg", sport: "College FB", when: "2027-01-19", color: "#1d428a", note: "Championship game. Dates to confirm.", confirmed: false },
   { name: "NFL Playoffs begin", image: "icons/events/nfl-playoffs.webp", sport: "NFL", when: "2027-01-16", end: "2027-01-17", color: "#013369", note: "Wild Card round. Dates to confirm.", confirmed: false },
   { name: "Super Bowl LXI", image: "icons/events/super-bowl-lxi.webp", sport: "NFL", when: "2027-02-14", color: "#013369", note: "Championship game. Dates to confirm.", confirmed: false },
-  { name: "March Madness", sport: "College BB", when: "2027-03-16", end: "2027-04-05", color: "#7a1f3d", note: "NCAA tournament, first four to championship. Dates to confirm.", confirmed: false },
+  { name: "March Madness", image: "icons/events/march-madness.webp", sport: "College BB", when: "2027-03-16", end: "2027-04-05", color: "#7a1f3d", note: "NCAA tournament, first four to championship. Dates to confirm.", confirmed: false },
   { name: "MLB Opening Day", sport: "MLB", when: "2027-03-25", color: "#002d72", note: "Dates to confirm.", confirmed: false },
   { name: "The Masters", image: "icons/events/masters.jpg", sport: "Golf", when: "2027-04-08", end: "2027-04-11", color: "#2f6b3a", note: "Augusta National. Dates to confirm.", confirmed: false },
   { name: "PGA Championship", sport: "Golf", when: "2027-05-13", end: "2027-05-16", color: "#2f6b3a", note: "Dates to confirm.", confirmed: false },

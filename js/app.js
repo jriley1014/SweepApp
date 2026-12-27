@@ -383,9 +383,13 @@
       const upcoming = EV.filter(e => (e.end || e.when) >= todayStr()).sort((x, y) => x.when.localeCompare(y.when));
       const range = e => e.end && e.end !== e.when ? `${fmtShort(e.when)} – ${fmtShort(e.end)}` : fmtShort(e.when);
       const rows = upcoming.map(e => {
+        // Own picture if we have one, otherwise the sport's league logo on white, otherwise a colored panel.
+        const lg = LEAGUES.find(L => L.name === e.sport) || LEAGUES.find(L => L.key === String(e.sport).toUpperCase());
         const media = e.image
           ? `<img class="ev-img" src="${esc(e.image)}" alt="">`
-          : `<div class="ev-img ev-ph" style="background:${esc(e.color || "#17261d")}"><span>${esc(e.sport)}</span></div>`;
+          : lg && lg.logo
+            ? `<div class="ev-img ev-logo"><img src="${esc(lg.logo)}" alt=""></div>`
+            : `<div class="ev-img ev-ph" style="background:${esc(e.color || "#17261d")}"><span>${esc(e.sport)}</span></div>`;
         return `<article class="ev-card">
           ${media}
           <div class="ev-body">

@@ -319,3 +319,5 @@ nav a.tab:active { opacity:.6; }
 .ev-top b { font-size:17px; }
 .ev-dt { font:800 16px/1 "Barlow Condensed",sans-serif; white-space:nowrap; color:var(--green); }
 .ev-body small { color:var(--muted); font-size:13px; }
+.ev-logo { display:flex; align-items:center; justify-content:center; background:#fff; }
+.ev-logo img { height:72%; width:auto; max-width:82%; object-fit:contain; }
