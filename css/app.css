@@ -304,3 +304,9 @@ nav a.tab:active { opacity:.6; }
 .all-h .lg { height:22px; width:auto; }
 .live-h { color:#e0283c; }
 .fin.live { background:#e0283c; }
+
+/* Same-page re-renders (filters, days, leagues): no replayed entrance animations, so taps respond at once. */
+.screen.still, .screen.still * { animation:none !important; }
+/* Larger tap targets for chips and tiles. */
+.chip { min-height:40px; }
+.ltile-btn { width:34px; height:34px; font-size:20px; top:-9px; right:-9px; }

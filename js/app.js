@@ -114,7 +114,7 @@
   const BROOM = `<svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><line x1="37" y1="5" x2="25" y2="27" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M20 27 L30 27 L41 44 L9 44 Z" fill="currentColor"/><path d="M16 33 L14 43 M21 33 L20 43 M26 33 L27 43 M31 33 L34 43" stroke="#0b2a1a" stroke-width="1.3" stroke-linecap="round"/></svg>`;
 
   // ---- Routing (plain names only) ----
-  const ROUTES = ["digest", "scores", "calendar", "info", "customize"];
+  const ROUTES = ["digest", "scores", "calendar", "customize"];
   function route() {
     const h = (location.hash || "#digest").slice(1).toLowerCase();
     return ROUTES.includes(h) ? h : "digest";
@@ -137,9 +137,9 @@
       digest: `<svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><line x1="37" y1="5" x2="25" y2="27" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M20 27 L30 27 L41 44 L9 44 Z"/></svg>`,
       scores: line('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 10v4M16 10v4"/>'),
       calendar: line('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
-      info: line('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>')
+      customize: line('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>')
     };
-    const items = [["digest", "Sweeps"], ["scores", "Scores"], ["calendar", "Calendar"], ["info", "Info"]];
+    const items = [["digest", "Sweeps"], ["scores", "Scores"], ["calendar", "Calendar"], ["customize", "Settings"]];
     $("nav").innerHTML = items.map(([k, label]) => {
       const on = r === k;
       return `<a href="#${k}" class="tab ${on ? "on" : ""}" ${on ? 'aria-current="page"' : ""}><span class="ni">${ICON[k]}</span><span class="tl">${label}</span></a>`;
@@ -504,13 +504,17 @@
   }
 
   // ---- Render ----
+  let lastRoute = null;
   function render() {
     const r = route();
     renderChrome(r);
-    const body = { digest: screenDigest, scores: screenScores, calendar: screenCalendar, info: screenInfo, customize: screenCustomize }[r];
+    const body = { digest: screenDigest, scores: screenScores, calendar: screenCalendar, customize: screenCustomize }[r];
     const el = $("view");
-    el.scrollTop = 0;
-    el.innerHTML = `<div class="screen">${body()}</div>`;
+    // Same page (a filter, day, league or week tap): keep the scroll position and skip replaying entrance animations, so taps respond at once.
+    const same = r === lastRoute;
+    lastRoute = r;
+    if (!same) el.scrollTop = 0;
+    el.innerHTML = `<div class="screen ${same ? "still" : ""}">${body()}</div>`;
     // Keep the chosen week visible in a long, sideways-scrolling week row.
     const on = el.querySelector(".week-row .on");
     if (on && on.parentNode) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.clientWidth / 2 + on.offsetWidth / 2;
