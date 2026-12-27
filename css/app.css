@@ -311,7 +311,7 @@ nav a.tab:active { opacity:.6; }
 .tb { position:relative; height:44px; overflow:hidden; transition:opacity .3s; }
 .tb + .tb { border-top:1px solid rgba(255,255,255,.18); }
 .tb.lose { opacity:.55; }
-.tlogo { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:54px; height:54px; max-width:none; filter:drop-shadow(0 0 1.5px rgba(255,255,255,.9)); }
+.tlogo { position:absolute; left:28%; top:50%; transform:translate(-50%,-50%); width:54px; height:54px; max-width:none; filter:drop-shadow(0 0 1.5px rgba(255,255,255,.9)); }
 .ts { position:absolute; right:7px; top:50%; transform:translateY(-50%); font:800 18px/1 "Barlow Condensed", sans-serif; text-shadow:0 2px 6px rgba(0,0,0,.35); }
 .tf { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,.72); color:#fff; font:800 9px/1 Barlow,sans-serif; letter-spacing:.05em; text-transform:uppercase; padding:3px 5px; border-radius:6px; white-space:nowrap; z-index:1; }
 .tf.live { color:#ff5a6a; }
