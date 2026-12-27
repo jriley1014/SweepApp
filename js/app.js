@@ -346,11 +346,11 @@
       note = '<div class="note">Close games: pregame spread within 3 points.</div>';
     }
     // One section per league, each collapsible. Sections start open.
-    let idx = 0;
+    let idx = 0, shownL = 0;
     const rows = LEAGUES.filter(L => shownEntries.some(e => e.L === L)).map(L => {
       const list = shownEntries.filter(e => e.L === L);
       const closed = calCollapsed.has(L.key);
-      return `<section class="cal-sec ${closed ? "closed" : ""}" data-sec="${L.key}">
+      return `<section class="cal-sec ${closed ? "closed" : ""}" data-sec="${L.key}" style="--lc:${L.color};--i:${shownL++}">
         <button type="button" class="cal-h" data-cal="${L.key}" aria-expanded="${!closed}">
           <span class="cal-name">${leagueBadge(L)}${esc(L.name)}</span><span class="cal-count">${list.length} ${list.length === 1 ? "game" : "games"}</span><i aria-hidden="true">▾</i>
         </button>
@@ -411,19 +411,15 @@
       </button>`;
   }
   function teamDropdowns() {
+    let leagueIdx = 0;
     const parts = LEAGUES.filter(L => L.hasData).map(L => {
+      // One level per league: every team in the league, alphabetical.
       const teams = Object.keys(L.data.teams).filter(a => !L.college || L.data.teams[a].d1 === true);
-      const groupOf = a => L.college ? (L.data.teams[a].conf || "Other") : (L.data.teams[a].division || "Other");
-      const groups = {};
-      teams.forEach(a => (groups[groupOf(a)] = groups[groupOf(a)] || []).push(a));
-      const names = Object.keys(groups).sort();
+      teams.sort((x, y) => team(L, x).name.localeCompare(team(L, y).name));
       const saved = teams.filter(a => followed(L.key, a)).length;
-      return `<details class="tdrop">
+      return `<details class="tdrop" style="--lc:${L.color};--i:${leagueIdx++}">
         <summary>${L.name}<small>${saved ? saved + " followed · " : ""}${teams.length} teams</small></summary>
-        ${names.map(g => `<details class="tsub">
-          <summary>${esc(g)}<small>${groups[g].length}</small></summary>
-          <div class="tlist">${groups[g].sort((x, y) => team(L, x).name.localeCompare(team(L, y).name)).map(a => teamButton(L, a)).join("")}</div>
-        </details>`).join("")}
+        <div class="tlist">${teams.map(a => teamButton(L, a)).join("")}</div>
       </details>`;
     });
     return parts.length ? parts.join("") : '<div class="stub">Teams appear here once a league has data.</div>';
