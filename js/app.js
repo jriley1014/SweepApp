@@ -350,11 +350,11 @@
     const rows = LEAGUES.filter(L => shownEntries.some(e => e.L === L)).map(L => {
       const list = shownEntries.filter(e => e.L === L);
       const closed = calCollapsed.has(L.key);
-      return `<section class="cal-sec ${closed ? "closed" : ""}">
+      return `<section class="cal-sec ${closed ? "closed" : ""}" data-sec="${L.key}">
         <button type="button" class="cal-h" data-cal="${L.key}" aria-expanded="${!closed}">
           <span class="cal-name">${leagueBadge(L)}${esc(L.name)}</span><span class="cal-count">${list.length} ${list.length === 1 ? "game" : "games"}</span><i aria-hidden="true">▾</i>
         </button>
-        ${closed ? "" : `<div class="grid">${list.map(({ g, p }) => strip(L, g, p, idx++, false)).join("")}</div>`}
+        <div class="cal-body"><div class="cal-inner"><div class="grid">${list.map(({ g, p }) => strip(L, g, p, idx++, false)).join("")}</div></div></div>
       </section>`;
     }).join("");
     const empty = entries.length ? '<div class="stub">Nothing matches this filter today.</div>' : '<div class="stub">No games on this day in our data yet.</div>';
@@ -463,7 +463,15 @@
     if (e.target.closest("#lgbtn")) { leaguesOpen = !leaguesOpen; render(); return; }
     const t = e.target.closest("[data-team],[data-hide],[data-league],[data-week],[data-day],[data-filter],[data-cal]");
     if (!t) return;
-    if (t.dataset.cal) { calCollapsed.has(t.dataset.cal) ? calCollapsed.delete(t.dataset.cal) : calCollapsed.add(t.dataset.cal); render(); return; }
+    if (t.dataset.cal) {
+      // Toggle in place (no re-render) so the CSS transition can run.
+      const k = t.dataset.cal, nowClosed = !calCollapsed.has(k);
+      nowClosed ? calCollapsed.add(k) : calCollapsed.delete(k);
+      const sec = t.closest(".cal-sec");
+      sec.classList.toggle("closed", nowClosed);
+      t.setAttribute("aria-expanded", String(!nowClosed));
+      return;
+    }
     if (t.dataset.league) { view.league = t.dataset.league; leaguesOpen = false; render(); return; }
     if (t.dataset.team) {
       const k = t.dataset.team;

@@ -230,15 +230,18 @@ nav a.tab:active { opacity:.6; }
 .os-days span { font:600 16px Barlow,sans-serif; opacity:.85; }
 .os-when { font:600 14px Barlow,sans-serif; opacity:.75; margin-top:4px; }
 
-/* Calendar: collapsible league sections. */
+/* Calendar: collapsible league sections, animated as a drawer. */
 .cal-sec { margin-bottom:6px; }
 .cal-h { width:100%; display:flex; align-items:center; gap:10px; min-height:46px; padding:8px 12px; background:var(--card); border:1px solid var(--line); border-radius:12px; font:700 17px Barlow,sans-serif; color:var(--ink); cursor:pointer; text-align:left; }
 .cal-name { display:flex; align-items:center; gap:8px; flex:1; min-width:0; }
 .cal-count { font:600 13px Barlow,sans-serif; color:var(--muted); }
-.cal-h i { font-style:normal; color:var(--muted); transition:transform .15s; }
+.cal-h i { font-style:normal; color:var(--muted); transition:transform .3s ease; }
 .cal-sec:not(.closed) .cal-h i { transform:rotate(180deg); }
-.cal-sec:not(.closed) .cal-h { margin-bottom:8px; }
-.cal-sec.closed .cal-h { margin-bottom:0; }
+.cal-body { display:grid; grid-template-rows:1fr; transition:grid-template-rows .3s ease, opacity .25s ease; opacity:1; }
+.cal-sec.closed .cal-body { grid-template-rows:0fr; opacity:0; }
+.cal-inner { min-height:0; overflow:hidden; }
+.cal-inner > .grid { padding-top:8px; }
+@media (prefers-reduced-motion: reduce) { .cal-body, .cal-h i { transition:none; } }
 
 /* Pull to refresh indicator. */
 #ptr { position:fixed; top:0; left:50%; margin-left:-18px; width:36px; height:36px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.2); display:grid; place-items:center; z-index:20; opacity:0; pointer-events:none; transform:translate(-50%,-44px); }
