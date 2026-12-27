@@ -379,7 +379,7 @@
     return `<div class="cal-day"><div class="cal-dayh">${label}</div>${sections}</div>`;
   }
   function screenCalendar() {
-    const filters = [["all", "All"], ["mine", "My teams"], ["events", "Big events"], ["close", "Close games"]];
+    const filters = [["all", "All"], ["mine", "My teams"], ["events", "Big events"]];
     const start = view.calStart || todayStr();
     const calDays = view.calDays || 60;
     const top = `<div class="cal-top">
@@ -393,7 +393,9 @@
       const rows = upcoming.map(e => {
         // Own picture if we have one, otherwise the sport's league logo on white, otherwise a colored panel.
         const lg = LEAGUES.find(L => L.name === e.sport) || LEAGUES.find(L => L.key === String(e.sport).toUpperCase());
-        const media = e.image
+        const media = e.image && e.fit === "contain"
+          ? `<div class="ev-img ev-logo" style="background:${esc(e.bg || "#fff")}"><img src="${esc(e.image)}" alt=""></div>`
+          : e.image
           ? `<img class="ev-img" src="${esc(e.image)}" alt="">`
           : lg && lg.logo
             ? `<div class="ev-img ev-logo"><img src="${esc(lg.logo)}" alt=""></div>`
@@ -424,9 +426,6 @@
     if (view.filter === "mine") {
       if (!prefs.teams.length) note = '<div class="note">Pick your teams in Customize to see only their games.</div>';
       keep = e => followed(e.L.key, e.g.away) || followed(e.L.key, e.g.home);
-    } else if (view.filter === "close") {
-      keep = e => e.g.spread != null && Math.abs(e.g.spread) <= 3 && !isFinal(e.g);
-      note = '<div class="note">Close games: pregame spread within 3 points.</div>';
     }
     const dayKeys = Object.keys(days).sort().filter(ds => days[ds].some(keep));
     const body = dayKeys.map(ds => calDaySection(ds, days[ds].filter(keep))).join("");
