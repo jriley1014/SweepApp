@@ -53,7 +53,8 @@
   const followed = (lg, a) => prefs.teams.includes(teamKey(lg, a));
 
   // ---- Game helpers ----
-  const isFinal = g => g.awayScore != null && g.homeScore != null;
+  // Final means the sync marked it final; live games also carry a running score.
+  const isFinal = g => g.status ? g.status === "final" : g.awayScore != null && g.homeScore != null;
   const team = (L, a) => L.data.teams[a] || { name: a, color: "#555", alt: "#333", logo: null, division: "" };
 
   // ---- View state (in memory) ----
