@@ -207,7 +207,7 @@
     const today = todayStr();
     const stale = L.data.games.some(g => !isFinal(g) && parseWhen(L, g.when).date && parseWhen(L, g.when).date < today);
     const banner = stale ? `<div class="banner">${L.name} scores after ${esc(L.data.asOf)} aren't loaded yet, so those games show as scheduled.</div>` : "";
-    const keys = [...new Set(L.data.games.map(g => weekKeyOf(L, g)))].sort();
+    const keys = [...new Set(L.data.games.map(g => weekKeyOf(L, g)))].sort((a, b) => (hasWeekNumbers(L) ? a - b : a < b ? -1 : a > b ? 1 : 0));
     let cur = view.week[L.key];
     if (!keys.includes(cur)) {
       if (hasWeekNumbers(L)) {
@@ -240,14 +240,17 @@
     const done = isFinal(g);
     const aWin = done && g.awayScore > g.homeScore;
     const hWin = done && g.homeScore > g.awayScore;
-    const aScore = done ? g.awayScore : "–";
-    const hScore = done ? g.homeScore : "–";
-    const fin = done ? "Final" : `${esc(p.weekday)} ${esc(p.time)}`;
+    // Scheduled games have no scores yet, so the start time sits in the middle instead of two dashes.
+    const aScore = done ? g.awayScore : "";
+    const hScore = done ? g.homeScore : "";
+    const fin = done
+      ? `<span class="fin">Final</span>`
+      : `<span class="mid">${esc(p.weekday)} ${esc(p.time)}</span>`;
     return `<div class="gi">
       <div class="strip in" style="--i:${i}" role="img" aria-label="${esc(a.name)} ${aScore}, ${esc(h.name)} ${hScore}, ${done ? "final" : esc(p.time)}">
-        <div class="half a ${done && !aWin ? "lose" : ""}" style="background:${a.color}">${teamLogo(L, g.away, "")}<span class="n">${aScore}</span></div>
-        <div class="half h ${done && !hWin ? "lose" : ""}" style="background:${h.color}"><span class="n">${hScore}</span>${teamLogo(L, g.home, "")}</div>
-        <span class="fin">${fin}</span>
+        <div class="half a ${done && !aWin ? "lose" : ""}" style="background:${a.color}">${teamLogo(L, g.away, "")}${done ? `<span class="n">${aScore}</span>` : ""}</div>
+        <div class="half h ${done && !hWin ? "lose" : ""}" style="background:${h.color}">${done ? `<span class="n">${hScore}</span>` : ""}${teamLogo(L, g.home, "")}</div>
+        ${fin}
       </div>${withWhen ? `<div class="when">${esc(a.name)} at ${esc(h.name)}</div>` : ""}</div>`;
   }
 
