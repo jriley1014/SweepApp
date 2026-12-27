@@ -12,7 +12,7 @@ window.SWEEP_EVENTS = [
   { name: "The Masters", image: "icons/events/masters.jpg", sport: "Golf", when: "2027-04-08", end: "2027-04-11", color: "#2f6b3a", note: "Augusta National. Dates to confirm.", confirmed: false },
   { name: "PGA Championship", sport: "Golf", when: "2027-05-13", end: "2027-05-16", color: "#2f6b3a", note: "Dates to confirm.", confirmed: false },
   { name: "Stanley Cup Final", sport: "NHL", when: "2027-06-01", end: "2027-06-15", color: "#111111", note: "Championship series. Dates to confirm.", confirmed: false },
-  { name: "NBA Finals", sport: "NBA", when: "2027-06-03", end: "2027-06-16", color: "#c9082a", note: "Championship series. Dates to confirm.", confirmed: false },
+  { name: "NBA Finals", image: "icons/events/nba-finals.webp", sport: "NBA", when: "2027-06-03", end: "2027-06-16", color: "#c9082a", note: "Championship series. Dates to confirm.", confirmed: false },
   { name: "U.S. Open (golf)", sport: "Golf", when: "2027-06-17", end: "2027-06-20", color: "#2f6b3a", note: "Dates to confirm.", confirmed: false },
   { name: "The Open Championship", sport: "Golf", when: "2027-07-15", end: "2027-07-18", color: "#2f6b3a", note: "Dates to confirm.", confirmed: false },
   { name: "College football season starts", sport: "College FB", when: "2027-08-28", color: "#1d428a", note: "Week 0. Dates to confirm.", confirmed: false },

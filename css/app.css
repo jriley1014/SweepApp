@@ -309,15 +309,14 @@ nav a.tab:active { opacity:.6; }
 .chip { min-height:40px; }
 .ltile-btn { width:34px; height:34px; font-size:20px; top:-9px; right:-9px; }
 
-/* Big events cards. */
-.ev-card { background:var(--card); border-radius:14px; overflow:hidden; margin-bottom:12px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
-.ev-img { display:block; width:100%; aspect-ratio:16/7; object-fit:cover; }
-.ev-ph { display:flex; align-items:flex-end; padding:10px 12px; color:#fff; }
-.ev-ph span { font:800 14px/1 Barlow,sans-serif; letter-spacing:.12em; text-transform:uppercase; opacity:.85; }
-.ev-body { padding:10px 12px 12px; }
-.ev-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
-.ev-top b { font-size:17px; }
-.ev-dt { font:800 16px/1 "Barlow Condensed",sans-serif; white-space:nowrap; color:var(--green); }
-.ev-body small { color:var(--muted); font-size:13px; }
+/* Big events: compact picture cards, title and dates over the image. */
+.ev-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+@media (min-width:900px) { .ev-grid { grid-template-columns:repeat(4,1fr); } }
+.ev-card { position:relative; border-radius:14px; overflow:hidden; aspect-ratio:4/3; background:var(--card); box-shadow:0 1px 2px rgba(0,0,0,.06); }
+.ev-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.ev-ph { background:#17261d; }
 .ev-logo { display:flex; align-items:center; justify-content:center; background:#fff; }
-.ev-logo img { height:72%; width:auto; max-width:82%; object-fit:contain; }
+.ev-logo img { height:58%; width:auto; max-width:78%; object-fit:contain; }
+.ev-over { position:absolute; left:8px; right:8px; bottom:8px; background:rgba(12,18,15,.42); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-radius:10px; padding:6px 9px; color:#fff; }
+.ev-over b { display:block; font:700 14px/1.15 Barlow,sans-serif; }
+.ev-over span { display:block; font:700 13px/1.2 "Barlow Condensed",sans-serif; letter-spacing:.02em; opacity:.92; margin-top:2px; }

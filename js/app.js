@@ -389,16 +389,14 @@
           ? `<img class="ev-img" src="${esc(e.image)}" alt="">`
           : lg && lg.logo
             ? `<div class="ev-img ev-logo"><img src="${esc(lg.logo)}" alt=""></div>`
-            : `<div class="ev-img ev-ph" style="background:${esc(e.color || "#17261d")}"><span>${esc(e.sport)}</span></div>`;
+            : `<div class="ev-img ev-ph" style="background:${esc(e.color || "#17261d")}"></div>`;
         return `<article class="ev-card">
           ${media}
-          <div class="ev-body">
-            <div class="ev-top"><b>${esc(e.name)}</b><span class="ev-dt">${range(e)}</span></div>
-            <small>${esc(e.sport)} · ${esc(e.note || "")}</small>${e.confirmed ? "" : '<br><span class="pending">dates to confirm</span>'}
-          </div>
+          <div class="ev-over"><b>${esc(e.name)}</b><span>${range(e)}</span></div>
         </article>`;
       }).join("");
-      return `${chips}<div class="section">Big events</div>${rows || '<div class="stub">No upcoming big events in the list.</div>'}`;
+      return `${chips}<div class="section">Big events</div>${rows ? `<div class="ev-grid">${rows}</div>` : '<div class="stub">No upcoming big events in the list.</div>'}`;
+
     }
 
     // Collect games from every visible league with data.
