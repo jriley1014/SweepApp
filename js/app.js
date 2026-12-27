@@ -39,16 +39,21 @@
       const p = JSON.parse(localStorage.getItem(PREFS_KEY));
       if (p && typeof p === "object") {
         const teams = (Array.isArray(p.teams) ? p.teams : []).map(t => (t.includes(":") ? t : "NFL:" + t));
-        return { teams, hidden: Array.isArray(p.hidden) ? p.hidden : [] };
+        return { teams, hidden: Array.isArray(p.hidden) ? p.hidden : [], cbbPower: !!p.cbbPower };
       }
     } catch (e) { /* unavailable or corrupt */ }
-    return { teams: [], hidden: [] };
+    return { teams: [], hidden: [], cbbPower: false };
   }
   function savePrefs() {
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) { /* ignore */ }
   }
   const prefs = loadPrefs();
   const leagueShown = key => !prefs.hidden.includes(key);
+  // College basketball can be limited to the power conferences (a game shows if either team is in one).
+  const POWER = ["ACC", "Big 12", "Big East", "Big Ten", "SEC", "Pac-12"];
+  const isPower = (L, a) => POWER.includes((L.data.teams[a] || {}).conf);
+  const cbbLimited = L => L.key === "CBB" && prefs.cbbPower;
+  const gameVisible = (L, g) => !cbbLimited(L) || isPower(L, g.away) || isPower(L, g.home);
   const teamKey = (lg, a) => lg + ":" + a;
   const followed = (lg, a) => prefs.teams.includes(teamKey(lg, a));
 
@@ -246,6 +251,7 @@
       if (!L.hasData || !leagueShown(L.key)) return;
       const games = [];
       L.data.games.forEach(g => {
+        if (!gameVisible(L, g)) return;
         const p = parseWhen(L, g.when);
         if (g.status === "live") live.push({ L, g, p });
         else if (p.date === today) games.push({ L, g, p });
@@ -302,7 +308,7 @@
       view.week[L.key] = cur;
     }
     const weeks = keys.map(k => `<button class="${cur === k ? "on" : ""}" data-week="${k}">${weekLabel(L, k)}</button>`).join("");
-    const games = L.data.games.filter(g => weekKeyOf(L, g) === cur);
+    const games = L.data.games.filter(g => weekKeyOf(L, g) === cur && gameVisible(L, g));
     const byDay = {};
     games.forEach(g => {
       const p = parseWhen(L, g.when);
@@ -388,6 +394,7 @@
     LEAGUES.forEach(L => {
       if (!L.hasData || !leagueShown(L.key)) return;
       L.data.games.forEach(g => {
+        if (!gameVisible(L, g)) return;
         const p = parseWhen(L, g.when);
         if (p.date === ds) entries.push({ L, g, p });
       });
@@ -470,7 +477,7 @@
     let leagueIdx = 0;
     const parts = LEAGUES.filter(L => L.hasData).map(L => {
       // One level per league: every team in the league, alphabetical.
-      const teams = Object.keys(L.data.teams).filter(a => !L.college || L.data.teams[a].d1 === true);
+      const teams = Object.keys(L.data.teams).filter(a => (!L.college || L.data.teams[a].d1 === true) && (!cbbLimited(L) || isPower(L, a)));
       teams.sort((x, y) => team(L, x).name.localeCompare(team(L, y).name));
       const saved = teams.filter(a => followed(L.key, a)).length;
       return `<details class="tdrop" style="--lc:${L.color};--i:${leagueIdx++}">
@@ -495,6 +502,9 @@
     const mine = LEAGUES.filter(L => leagueShown(L.key));
     const extra = LEAGUES.filter(L => !leagueShown(L.key));
     return `
+      <div class="section">College basketball</div>
+      <button class="switch-row ${prefs.cbbPower ? "on" : ""}" data-power="1" aria-pressed="${!!prefs.cbbPower}">
+        <span>Power conferences only<small>ACC, Big Ten, Big 12, Big East, SEC, Pac-12</small></span><span class="pip"></span></button>
       <div class="section">My leagues</div>
       ${mine.length ? `<div class="ltile-grid">${mine.map(tile).join("")}</div>` : '<div class="note">Add a league below to see it here.</div>'}
       <div class="section">Additional leagues</div>
@@ -524,7 +534,7 @@
   // ---- Events (delegated) ----
   document.addEventListener("click", e => {
     if (e.target.closest("#lgbtn")) { leaguesOpen = !leaguesOpen; render(); return; }
-    const t = e.target.closest("[data-team],[data-hide],[data-league],[data-week],[data-day],[data-filter],[data-cal],[data-gx]");
+    const t = e.target.closest("[data-team],[data-hide],[data-league],[data-week],[data-day],[data-filter],[data-cal],[data-gx],[data-power]");
     if (!t) return;
     if (t.dataset.gx) {
       const k = t.dataset.gx, nowOpen = !openGames.has(k);
@@ -546,6 +556,9 @@
     if (t.dataset.team) {
       const k = t.dataset.team;
       prefs.teams = prefs.teams.includes(k) ? prefs.teams.filter(x => x !== k) : prefs.teams.concat(k);
+      savePrefs();
+    } else if (t.dataset.power) {
+      prefs.cbbPower = !prefs.cbbPower;
       savePrefs();
     } else if (t.dataset.hide) {
       const k = t.dataset.hide;
