@@ -57,7 +57,7 @@
   const team = (L, a) => L.data.teams[a] || { name: a, color: "#555", alt: "#333", logo: null, division: "" };
 
   // ---- View state (in memory) ----
-  const view = { league: "NFL", mode: "scores", week: {}, dayOffset: 0, filter: "all" };
+  const view = { league: "ALL", mode: "scores", week: {}, dayOffset: 0, filter: "all" };
   function setDefaultWeeks() {
     LEAGUES.forEach(L => { view.week[L.key] = null; });
   }
@@ -177,6 +177,7 @@
   const PRO = ["NFL", "NBA", "NHL", "MLB"];
   // A league is in season if it has a game within two weeks either side of today.
   function inSeason(L) {
+    if (L.key === "ALL") return true;
     if (!L.hasData) return false;
     const lo = dateStr(new Date(Date.now() - 14 * 864e5)), hi = dateStr(new Date(Date.now() + 14 * 864e5));
     return L.data.games.some(g => { const d = parseWhen(L, g.when).date; return d && d >= lo && d <= hi; });
@@ -189,14 +190,17 @@
     const note = !L.hasData ? " (coming soon)" : off ? " (off season)" : "";
     return `<button type="button" class="lgt ${current === L.key ? "on" : ""} ${off ? "off" : ""}" data-league="${L.key}" aria-pressed="${current === L.key}" aria-label="${L.name}${note}" title="${L.name}${note}"><span class="lgt-art">${art}</span></button>`;
   }
+  // The "All" tile: every followed league on one screen.
+  const ALL = { key: "ALL", name: "All", color: "#17261d", logo: null, hasData: true };
   function leagueTiles(current, onlyShown) {
+    const allTile = `<div class="cg">${leagueTile(ALL, current)}</div>`;
     const shown = LEAGUES.filter(L => !onlyShown || leagueShown(L.key));
     const pro = shown.filter(L => PRO.includes(L.key)), more = shown.filter(L => !PRO.includes(L.key));
     const group = (label, list) => list.length ? `<div class="cg"><span class="cgl">${label}</span>${list.map(L => leagueTile(L, current)).join("")}</div>` : "";
-    return group("Pro", pro) + (pro.length && more.length ? '<span class="csep"></span>' : "") + group("College & more", more);
+    return allTile + group("Pro", pro) + (pro.length && more.length ? '<span class="csep"></span>' : "") + group("College & more", more);
   }
   function leaguePicker() {
-    const cur = LEAGUES.find(L => L.key === view.league) || LEAGUES[0];
+    const cur = view.league === "ALL" ? ALL : LEAGUES.find(L => L.key === view.league) || LEAGUES[0];
     const btn = `<button type="button" class="cbtn ${leaguesOpen ? "open" : ""}" id="lgbtn" aria-expanded="${leaguesOpen}" aria-controls="lgrow"><span class="lgt-art">${cur.logo ? `<img src="${cur.logo}" alt="">` : `<span class="lgt-txt" style="background:${cur.color}">${cur.name}</span>`}</span><span class="cbtn-name">${cur.name}${cur.hasData ? "" : " · soon"}</span><i aria-hidden="true">▼</i></button>`;
     return `${btn}<div class="lgrow ${leaguesOpen ? "open" : ""}" id="lgrow" role="group" aria-label="Leagues">${leagueTiles(view.league, true)}</div>`;
   }
@@ -229,9 +233,38 @@
     }
     return `<div class="offseason"><div class="os-tag">Offseason</div>${champ}${next}</div>`;
   }
+  // All: live games first (any league, any day), then today's games grouped by league.
+  function screenAll() {
+    const today = todayStr();
+    const rank = g => (g.status === "live" ? 0 : isFinal(g) ? 2 : 1);
+    const live = [], byLeague = [];
+    LEAGUES.forEach(L => {
+      if (!L.hasData || !leagueShown(L.key)) return;
+      const games = [];
+      L.data.games.forEach(g => {
+        const p = parseWhen(L, g.when);
+        if (g.status === "live") live.push({ L, g, p });
+        else if (p.date === today) games.push({ L, g, p });
+      });
+      if (games.length) byLeague.push({ L, games: games.sort((x, y) => rank(x.g) - rank(y.g)) });
+    });
+    if (!live.length && !byLeague.length) {
+      return `<div class="stub">No games today in the leagues you follow.</div>`;
+    }
+    let idx = 0;
+    const group = (L, list) => `<section class="all-sec" style="--lc:${L.color}">
+        <div class="all-h">${leagueBadge(L)}<span>${esc(L.name)}</span></div>
+        <div class="grid">${list.map(({ L: l, g, p }) => strip(l, g, p, idx++, false)).join("")}</div></section>`;
+    const liveBlock = live.length
+      ? `<div class="section live-h">Live now</div>${LEAGUES.map(L => ({ L, games: live.filter(x => x.L === L) })).filter(x => x.games.length).map(x => group(x.L, x.games)).join("")}`
+      : "";
+    const todayBlock = byLeague.map(({ L, games }) => group(L, games)).join("");
+    return `${liveBlock}<div class="section">Today</div>${todayBlock}`;
+  }
   function screenScores() {
-    const L = leagueOf(view.league);
     const picker = leaguePicker();
+    if (view.league === "ALL") return `${picker}${screenAll()}`;
+    const L = leagueOf(view.league);
     if (!leagueShown(L.key)) return `${picker}<div class="stub">${L.name} is hidden. Turn it back on in Customize.</div>`;
     if (!L.hasData) return `${picker}<div class="stub">${L.name} scores and standings are coming soon.</div>`;
 
@@ -286,11 +319,15 @@
     const aWin = done && g.awayScore > g.homeScore;
     const hWin = done && g.homeScore > g.awayScore;
     // Scheduled games have no scores yet, so the start time sits in the middle instead of two dashes.
-    const aScore = done ? g.awayScore : "";
-    const hScore = done ? g.homeScore : "";
+    const live = g.status === "live";
+    const showScore = done || live;
+    const aScore = showScore ? g.awayScore ?? 0 : "";
+    const hScore = showScore ? g.homeScore ?? 0 : "";
     const fin = done
       ? `<span class="fin">Final</span>`
-      : `<span class="mid">${esc(p.weekday)} ${esc(p.time)}</span>`;
+      : live
+        ? `<span class="fin live">${esc(g.liveDetail || "Live")}</span>`
+        : `<span class="mid">${esc(p.weekday)} ${esc(p.time)}</span>`;
     // Tapping a game opens a details drawer below it (kept open across re-renders).
     const gid = esc(`${L.key}|${g.id || g.when + g.away + g.home}`);
     const open = openGames.has(gid);
@@ -298,8 +335,8 @@
     const line = g.spread != null ? `${g.spread} points` : "No line yet";
     return `<div class="gi ${open ? "open" : ""}">
       <div class="strip in" style="--i:${i}" role="img" data-gx="${gid}" aria-expanded="${open}" aria-label="${esc(a.name)} ${aScore}, ${esc(h.name)} ${hScore}, ${done ? "final" : esc(p.time)}">
-        <div class="half a ${done && !aWin ? "lose" : ""}" style="background:${a.color}">${teamLogo(L, g.away, "")}${done ? `<span class="n">${aScore}</span>` : ""}</div>
-        <div class="half h ${done && !hWin ? "lose" : ""}" style="background:${h.color}">${done ? `<span class="n">${hScore}</span>` : ""}${teamLogo(L, g.home, "")}</div>
+        <div class="half a ${done && !aWin ? "lose" : ""}" style="background:${a.color}">${teamLogo(L, g.away, "")}${showScore ? `<span class="n">${aScore}</span>` : ""}</div>
+        <div class="half h ${done && !hWin ? "lose" : ""}" style="background:${h.color}">${showScore ? `<span class="n">${hScore}</span>` : ""}${teamLogo(L, g.home, "")}</div>
         ${fin}
       </div>
       <div class="gdet"><div class="gdet-in">
