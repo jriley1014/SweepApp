@@ -5,7 +5,6 @@
   body { background:#070a08; }
   .chip.on, .week-row button.on, .seg button.on { background:var(--green); }
   .banner { background:#3a3112; border-color:#7a6320; color:#f3e7b8; }
-  .gear.on { background:var(--card); color:var(--green); }
 }
 * { box-sizing:border-box; min-width:0; }
 body { margin:0; font-family:Barlow, system-ui, sans-serif; color:var(--ink); background:#d9dbd4; display:flex; justify-content:center; min-height:100vh; }
@@ -26,7 +25,6 @@ header { transition:padding .5s cubic-bezier(.22,.61,.36,1); }
 header .brand { font:800 clamp(60px,18vw,120px)/0.85 "Barlow Condensed",sans-serif; letter-spacing:2px; transition:font-size .5s cubic-bezier(.22,.61,.36,1); }
 header.compact { padding-top:12px; padding-bottom:10px; }
 header.compact .brand { font-size:40px; }
-header.compact .gear { width:36px; height:36px; }
 .gdet { display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows .6s cubic-bezier(.22,.61,.36,1), opacity .5s cubic-bezier(.22,.61,.36,1); }
 .gi.open .gdet { grid-template-rows:1fr; opacity:1; }
 .gdet-in { min-height:0; overflow:hidden; }
@@ -39,9 +37,6 @@ header.compact .gear { width:36px; height:36px; }
 header .title .mark { width:22px; height:22px; flex:none; color:#fff; margin-right:2px; }
 header .title { display:none; font:700 22px/1.1 "Barlow Condensed",sans-serif; display:flex; align-items:center; gap:10px; margin-top:6px; }
 header .title.green { color:#0f5a2c; }
-.gear { flex:none; width:44px; height:44px; border-radius:50%; border:0; background:rgba(255,255,255,.18); color:#fff; display:flex; align-items:center; justify-content:center; text-decoration:none; }
-.gear svg { width:24px; height:24px; display:block; }
-.gear.on { background:var(--card); color:var(--green); }
 
 .col { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; }
 .grid { display:block; }
@@ -306,3 +301,5 @@ nav a.tab:active { opacity:.6; }
 .cal-dayh { font:800 15px/1 "Barlow Condensed",sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:16px 2px 8px; }
 .cal-day:first-of-type .cal-dayh { margin-top:2px; }
 .cal-more { width:100%; margin:14px 0 20px; padding:12px; border:0; border-radius:12px; background:var(--card); font:700 15px Barlow,sans-serif; color:var(--green); cursor:pointer; }
+
+.hdr-stamp { font:700 13px/1.2 Barlow,sans-serif; opacity:.9; white-space:nowrap; padding-bottom:4px; }
