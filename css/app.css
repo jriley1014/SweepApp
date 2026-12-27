@@ -99,9 +99,11 @@ header .title.green { color:#0f5a2c; }
 .half { position:relative; overflow:hidden; display:flex; align-items:center; }
 .half.a { justify-content:flex-end; padding-right:14px; }
 .half.h { justify-content:flex-start; padding-left:14px; }
-.half img { position:absolute; top:50%; left:50%; width:76px; height:76px; transform:translate(-50%,-50%); filter:drop-shadow(0 0 1.5px rgba(255,255,255,.9)) drop-shadow(0 0 1.5px rgba(255,255,255,.9)); }
-.half.a img { left:50%; }
-.half.h img { left:50%; }
+.half img { position:absolute; top:50%; width:76px; height:76px; transform:translateY(-50%); filter:drop-shadow(0 0 1.5px rgba(255,255,255,.9)) drop-shadow(0 0 1.5px rgba(255,255,255,.9)); }
+.half.a img { left:-14px; }
+.half.h img { right:-14px; }
+/* Live games center the logos in their halves. */
+.strip.live .half img { left:50%; right:auto; transform:translate(-50%,-50%); }
 .half .n { position:relative; z-index:1; font:800 34px/1 "Barlow Condensed",sans-serif; text-shadow:0 2px 6px rgba(0,0,0,.35); }
 .half .tn { position:relative; z-index:1; font:800 22px/1 "Barlow Condensed",sans-serif; text-shadow:0 2px 6px rgba(0,0,0,.35); }
 .half.lose { filter:saturate(.75) brightness(.92); }

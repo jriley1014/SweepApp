@@ -337,7 +337,7 @@
     const status = done ? "Final" : g.status === "live" ? esc(g.liveDetail || "Live") : `${esc(p.weekday)} ${esc(p.time)} ET`;
     const line = g.spread != null ? `${g.spread} points` : "No line yet";
     return `<div class="gi ${open ? "open" : ""}">
-      <div class="strip in" style="--i:${i}" role="img" data-gx="${gid}" aria-expanded="${open}" aria-label="${esc(a.name)} ${aScore}, ${esc(h.name)} ${hScore}, ${done ? "final" : esc(p.time)}">
+      <div class="strip in ${live ? "live" : ""}" style="--i:${i}" role="img" data-gx="${gid}" aria-expanded="${open}" aria-label="${esc(a.name)} ${aScore}, ${esc(h.name)} ${hScore}, ${done ? "final" : esc(p.time)}">
         <div class="half a ${done && !aWin ? "lose" : ""}" style="background:${a.color}">${teamLogo(L, g.away, "")}${showScore ? `<span class="n">${aScore}</span>` : ""}</div>
         <div class="half h ${done && !hWin ? "lose" : ""}" style="background:${h.color}">${showScore ? `<span class="n">${hScore}</span>` : ""}${teamLogo(L, g.home, "")}</div>
         ${fin}
