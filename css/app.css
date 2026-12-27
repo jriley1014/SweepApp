@@ -278,16 +278,18 @@ nav a.tab:active { opacity:.6; }
 .chip, .cal-h, .tbtn, .cbtn, .daynav button, .switch-row, .strip { transition:transform .35s cubic-bezier(.22,.61,.36,1); }
 .chip:active, .cal-h:active, .tbtn:active, .cbtn:active, .daynav button:active, .switch-row:active { transform:scale(.96); }
 
-/* Customize: league tiles with add (+) and remove (−) badges. */
+/* Customize: league tiles with add (+) and remove (−) badges. All tiles share one size. */
 .ltile-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px 10px; margin:4px 0 14px; }
 @media (min-width:900px) { .ltile-grid { grid-template-columns:repeat(6,1fr); } }
-.ltile { position:relative; background:var(--card); border-radius:14px; padding:10px 6px 8px; box-shadow:0 1px 2px rgba(0,0,0,.06); display:flex; flex-direction:column; align-items:center; gap:6px; animation:fadeUp .6s cubic-bezier(.22,.61,.36,1) both; }
-.ltile-art { width:100%; aspect-ratio:1; display:flex; align-items:center; justify-content:center; border-radius:10px; overflow:hidden; }
-.ltile-art img { width:78%; height:78%; object-fit:contain; display:block; }
-.ltile-art .lgt-txt { border-radius:10px; font-size:12px; }
-.ltile-name { font:700 12px/1.1 Barlow,sans-serif; text-align:center; color:var(--ink); }
-.ltile-name small { display:block; font:600 10px/1 Barlow,sans-serif; color:var(--muted); margin-top:2px; text-transform:uppercase; letter-spacing:.06em; }
+.ltile { position:relative; background:var(--card); border-radius:14px; height:96px; padding:8px 6px 7px; box-shadow:0 1px 2px rgba(0,0,0,.06); display:flex; flex-direction:column; align-items:center; justify-content:space-between; animation:fadeUp .6s cubic-bezier(.22,.61,.36,1) both; animation-delay:calc(var(--i,0)*60ms); }
+.ltile-art { width:100%; height:56px; display:flex; align-items:center; justify-content:center; overflow:hidden; animation:logoRise 1.2s cubic-bezier(.22,.61,.36,1) both; animation-delay:calc(var(--i,0)*150ms + 200ms); }
+.ltile-art img { height:100%; width:auto; max-width:100%; object-fit:contain; display:block; animation:logoFloat 5s ease-in-out infinite; animation-delay:calc(var(--i,0)*-0.9s); }
+.ltile-art .lgt-txt { width:52px; height:52px; border-radius:10px; font-size:11px; }
+.ltile-name { width:100%; font:700 12px/1.1 Barlow,sans-serif; text-align:center; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ltile-name small { display:inline-block; font:600 10px/1 Barlow,sans-serif; color:var(--muted); margin-left:4px; text-transform:uppercase; letter-spacing:.06em; }
 .ltile-btn { position:absolute; top:-7px; right:-7px; width:28px; height:28px; border-radius:50%; border:2px solid var(--card); color:#fff; font:800 18px/1 Barlow,sans-serif; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; transition:transform .35s cubic-bezier(.22,.61,.36,1); }
 .ltile-btn.minus { background:#e0283c; }
 .ltile-btn.plus { background:#1f9d55; }
 .ltile-btn:active { transform:scale(.9); }
+@keyframes logoRise { from { opacity:0; transform:translateY(34px) scale(.85); } 60% { opacity:1; } to { opacity:1; transform:none; } }
+@keyframes logoFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
