@@ -303,6 +303,7 @@
     d.setDate(d.getDate() + view.dayOffset);
     return dateStr(d);
   }
+  const calCollapsed = new Set();
   function screenCalendar() {
     const ds = dayDate();
     const label = view.dayOffset === 0 ? `Today · ${fmtShort(ds)}` : fmtShort(ds);
@@ -344,9 +345,18 @@
       shownEntries = entries.filter(e => e.g.spread != null && Math.abs(e.g.spread) <= 3 && !isFinal(e.g));
       note = '<div class="note">Close games: pregame spread within 3 points.</div>';
     }
-    const rows = `<div class="grid">${shownEntries.map(({ L, g, p }, i) => {
-      return strip(L, g, p, i, false);
-    }).join("")}</div>`;
+    // One section per league, each collapsible. Sections start open.
+    let idx = 0;
+    const rows = LEAGUES.filter(L => shownEntries.some(e => e.L === L)).map(L => {
+      const list = shownEntries.filter(e => e.L === L);
+      const closed = calCollapsed.has(L.key);
+      return `<section class="cal-sec ${closed ? "closed" : ""}">
+        <button type="button" class="cal-h" data-cal="${L.key}" aria-expanded="${!closed}">
+          <span class="cal-name">${leagueBadge(L)}${esc(L.name)}</span><span class="cal-count">${list.length} ${list.length === 1 ? "game" : "games"}</span><i aria-hidden="true">▾</i>
+        </button>
+        ${closed ? "" : `<div class="grid">${list.map(({ g, p }) => strip(L, g, p, idx++, false)).join("")}</div>`}
+      </section>`;
+    }).join("");
     const empty = entries.length ? '<div class="stub">Nothing matches this filter today.</div>' : '<div class="stub">No games on this day in our data yet.</div>';
     return `${nav}${chips}${note}${shownEntries.length ? rows : empty}`;
   }
@@ -451,8 +461,9 @@
   // ---- Events (delegated) ----
   document.addEventListener("click", e => {
     if (e.target.closest("#lgbtn")) { leaguesOpen = !leaguesOpen; render(); return; }
-    const t = e.target.closest("[data-team],[data-hide],[data-league],[data-week],[data-day],[data-filter]");
+    const t = e.target.closest("[data-team],[data-hide],[data-league],[data-week],[data-day],[data-filter],[data-cal]");
     if (!t) return;
+    if (t.dataset.cal) { calCollapsed.has(t.dataset.cal) ? calCollapsed.delete(t.dataset.cal) : calCollapsed.add(t.dataset.cal); render(); return; }
     if (t.dataset.league) { view.league = t.dataset.league; leaguesOpen = false; render(); return; }
     if (t.dataset.team) {
       const k = t.dataset.team;

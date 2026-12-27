@@ -229,3 +229,13 @@ nav a.tab:active { opacity:.6; }
 .os-days b { font:800 48px/1 "Barlow Condensed",sans-serif; margin-right:8px; }
 .os-days span { font:600 16px Barlow,sans-serif; opacity:.85; }
 .os-when { font:600 14px Barlow,sans-serif; opacity:.75; margin-top:4px; }
+
+/* Calendar: collapsible league sections. */
+.cal-sec { margin-bottom:6px; }
+.cal-h { width:100%; display:flex; align-items:center; gap:10px; min-height:46px; padding:8px 12px; background:var(--card); border:1px solid var(--line); border-radius:12px; font:700 17px Barlow,sans-serif; color:var(--ink); cursor:pointer; text-align:left; }
+.cal-name { display:flex; align-items:center; gap:8px; flex:1; min-width:0; }
+.cal-count { font:600 13px Barlow,sans-serif; color:var(--muted); }
+.cal-h i { font-style:normal; color:var(--muted); transition:transform .15s; }
+.cal-sec:not(.closed) .cal-h i { transform:rotate(180deg); }
+.cal-sec:not(.closed) .cal-h { margin-bottom:8px; }
+.cal-sec.closed .cal-h { margin-bottom:0; }
