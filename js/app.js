@@ -372,8 +372,8 @@
     const showScore = done || live;
     const aLose = done && !(g.awayScore > g.homeScore);
     const hLose = done && !(g.homeScore > g.awayScore);
-    const bar = (t, abbr, score, lose) => `<div class="tb ${lose ? "lose" : ""}" style="background:${t.color}">${teamLogo(L, abbr, "tlogo")}<span class="tn">${esc(abbr)}</span>${showScore ? `<span class="ts">${score ?? 0}</span>` : ""}</div>`;
-    const foot = done ? "Final" : live ? esc(g.liveDetail || "Live") : `${esc(p.weekday)} ${esc(p.time)}`;
+    const bar = (t, abbr, score, lose) => `<div class="tb ${lose ? "lose" : ""}" style="background:${t.color}">${teamLogo(L, abbr, "tlogo")}${showScore ? `<span class="ts">${score ?? 0}</span>` : ""}</div>`;
+    const foot = done ? "Final" : live ? esc(g.liveDetail || "Live") : esc(p.time);
     return `<div class="tile ${live ? "live" : ""}" style="--i:${i}" role="img" aria-label="${esc(a.name)} ${g.awayScore ?? ""}, ${esc(h.name)} ${g.homeScore ?? ""}, ${esc(foot)}">${bar(a, g.away, g.awayScore, aLose)}${bar(h, g.home, g.homeScore, hLose)}<span class="tf ${live ? "live" : ""}">${foot}</span></div>`;
   }
   function calDaySection(ds, entries) {
