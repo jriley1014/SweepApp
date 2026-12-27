@@ -425,20 +425,27 @@
     return parts.length ? parts.join("") : '<div class="stub">Teams appear here once a league has data.</div>';
   }
   function screenCustomize() {
-    const leagues = LEAGUES.map(L => {
+    // Leagues are tiles: "My leagues" (shown, red − to remove) and "Additional leagues" (hidden, green + to add).
+    const tile = L => {
       const shown = leagueShown(L.key);
-      return `<button class="switch-row ${shown ? "on" : ""}" data-hide="${L.key}" aria-pressed="${shown}">
-        <span>${L.name}<small>${L.hasData ? "Scores, standings and calendar" : "No data yet"}</small></span>
-        <span class="pip"></span></button>`;
-    }).join("");
+      const art = L.logo ? `<img src="${L.logo}" alt="">` : `<span class="lgt-txt" style="background:${L.color}">${L.name}</span>`;
+      return `<div class="ltile">
+        <div class="ltile-art">${art}</div>
+        <div class="ltile-name">${L.name}${L.hasData ? "" : "<small>soon</small>"}</div>
+        <button type="button" class="ltile-btn ${shown ? "minus" : "plus"}" data-hide="${L.key}"
+          aria-label="${shown ? "Remove" : "Add"} ${L.name} ${shown ? "from" : "to"} my leagues">${shown ? "&minus;" : "+"}</button>
+      </div>`;
+    };
+    const mine = LEAGUES.filter(L => leagueShown(L.key));
+    const extra = LEAGUES.filter(L => !leagueShown(L.key));
     return `
+      <div class="section">My leagues</div>
+      ${mine.length ? `<div class="ltile-grid">${mine.map(tile).join("")}</div>` : '<div class="note">Add a league below to see it here.</div>'}
+      <div class="section">Additional leagues</div>
+      ${extra.length ? `<div class="ltile-grid">${extra.map(tile).join("")}</div>` : '<div class="note">All leagues are in My leagues.</div>'}
       <div class="section">Your teams</div>
       <div class="note">Used by the My teams filter on Calendar. Open a league to pick teams.</div>
-      ${teamDropdowns()}
-      <div class="section">Leagues</div>
-      <div class="note">Turn off leagues you don't want to see.</div>
-      ${leagues}
-      <div class="note">Later: show leagues only in season, or at set times.</div>`;
+      ${teamDropdowns()}`;
   }
 
   // ---- Render ----
