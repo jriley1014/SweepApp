@@ -59,10 +59,23 @@
   // ---- View state (in memory) ----
   const view = { league: "NFL", mode: "scores", week: {}, dayOffset: 0, filter: "all" };
   function setDefaultWeeks() {
-    LEAGUES.forEach(L => {
-      const finals = L.data.games.filter(isFinal).map(g => g.week);
-      view.week[L.key] = finals.length ? Math.max(...finals) : null;
-    });
+    LEAGUES.forEach(L => { view.week[L.key] = null; });
+  }
+  // Leagues without week numbers (NBA, NHL, MLB, college basketball) use calendar weeks, Monday to Sunday.
+  const hasWeekNumbers = L => L.data.games.some(g => g.week != null);
+  function mondayOf(ds) {
+    const [y, m, d] = ds.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    dt.setDate(dt.getDate() - ((dt.getDay() + 6) % 7));
+    return dateStr(dt);
+  }
+  function weekKeyOf(L, g) {
+    return hasWeekNumbers(L) ? String(g.week) : mondayOf(parseWhen(L, g.when).date || "1970-01-01");
+  }
+  function weekLabel(L, key) {
+    if (hasWeekNumbers(L)) return "W" + key;
+    const [y, m, d] = key.split("-").map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   }
 
   // ---- Dates ----
@@ -115,7 +128,7 @@
         <div class="brand">SWEEP</div>
         ${title}
       </div>
-      <a class="gear ${r === "customize" ? "on" : ""}" href="#customize" aria-label="Customize">⚙</a>`;
+      <a class="gear ${r === "customize" ? "on" : ""}" href="#customize" aria-label="Customize"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.49.49 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg></a>`;
     const line = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const ICON = {
       digest: `<svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><line x1="37" y1="5" x2="25" y2="27" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M20 27 L30 27 L41 44 L9 44 Z"/></svg>`,
@@ -194,10 +207,20 @@
     const today = todayStr();
     const stale = L.data.games.some(g => !isFinal(g) && parseWhen(L, g.when).date && parseWhen(L, g.when).date < today);
     const banner = stale ? `<div class="banner">${L.name} scores after ${esc(L.data.asOf)} aren't loaded yet, so those games show as scheduled.</div>` : "";
-    const weekNums = [...new Set(L.data.games.map(g => g.week))].sort((a, b) => a - b);
-    const cur = view.week[L.key] || weekNums[weekNums.length - 1];
-    const weeks = weekNums.map(w => `<button class="${cur === w ? "on" : ""}" data-week="${w}">W${w}</button>`).join("");
-    const games = L.data.games.filter(g => g.week === cur);
+    const keys = [...new Set(L.data.games.map(g => weekKeyOf(L, g)))].sort();
+    let cur = view.week[L.key];
+    if (!keys.includes(cur)) {
+      if (hasWeekNumbers(L)) {
+        const finals = L.data.games.filter(isFinal).map(g => g.week);
+        cur = String(finals.length ? Math.max(...finals) : keys[keys.length - 1]);
+      } else {
+        const thisWeek = mondayOf(todayStr());
+        cur = keys.includes(thisWeek) ? thisWeek : (keys.find(k => k >= thisWeek) || keys[keys.length - 1]);
+      }
+      view.week[L.key] = cur;
+    }
+    const weeks = keys.map(k => `<button class="${cur === k ? "on" : ""}" data-week="${k}">${weekLabel(L, k)}</button>`).join("");
+    const games = L.data.games.filter(g => weekKeyOf(L, g) === cur);
     const byDay = {};
     games.forEach(g => {
       const p = parseWhen(L, g.when);
@@ -276,8 +299,7 @@
       note = '<div class="note">Close games: pregame spread within 3 points.</div>';
     }
     const rows = `<div class="grid">${shownEntries.map(({ L, g, p }, i) => {
-      const close = g.spread != null && Math.abs(g.spread) <= 3 && !isFinal(g) ? '<span class="close-tag">Close</span>' : "";
-      return strip(L, g, p, i, true).replace('<div class="when">', `<div class="when">${close} ${esc(L.name)} · `);
+      return strip(L, g, p, i, false);
     }).join("")}</div>`;
     const empty = entries.length ? '<div class="stub">Nothing matches this filter today.</div>' : '<div class="stub">No games on this day in our data yet.</div>';
     return `${nav}${chips}${note}${shownEntries.length ? rows : empty}`;
@@ -375,6 +397,9 @@
     const el = $("view");
     el.scrollTop = 0;
     el.innerHTML = `<div class="screen">${body()}</div>`;
+    // Keep the chosen week visible in a long, sideways-scrolling week row.
+    const on = el.querySelector(".week-row .on");
+    if (on && on.parentNode) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.clientWidth / 2 + on.offsetWidth / 2;
   }
 
   // ---- Events (delegated) ----
@@ -396,7 +421,7 @@
     } else if (t.dataset.mode) {
       view.mode = t.dataset.mode;
     } else if (t.dataset.week) {
-      view.week[view.league] = +t.dataset.week;
+      view.week[view.league] = t.dataset.week;
     } else if (t.dataset.day) {
       view.dayOffset += +t.dataset.day;
     } else if (t.dataset.filter) {
