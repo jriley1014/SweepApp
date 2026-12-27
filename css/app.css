@@ -175,10 +175,11 @@ nav a.tab:active { opacity:.6; }
 .cg { display:flex; gap:8px; flex:1; min-width:0; }
 .cgl { display:none; }
 .csep { width:1px; background:var(--line); margin:4px 2px; flex:none; }
-.lgt { flex:1; min-width:0; padding:0; border:0; background:none; border-radius:12px; opacity:.6; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.lgt { flex:1; min-width:0; padding:0; border:0; background:none; border-radius:12px; opacity:.88; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .lgt:hover { opacity:1; }
-.lgt.on { opacity:1; box-shadow:0 0 0 3px var(--gold); }
-.lgt.soon { filter:saturate(.4); }
+.lgt.off { filter:grayscale(1); opacity:.45; }
+.lgt.off:hover { opacity:.7; }
+.lgt.on { opacity:1; filter:none; box-shadow:0 0 0 3px var(--gold); }
 .lgt-art { display:flex; align-items:center; justify-content:center; width:100%; aspect-ratio:3/2; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 0 0 1px rgba(0,0,0,.08); }
 .lgt-art img { width:78%; height:78%; object-fit:contain; display:block; }
 .lgt-txt { width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#fff; font:800 15px/1 "Barlow Condensed",sans-serif; letter-spacing:.02em; text-align:center; padding:4px; }

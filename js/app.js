@@ -69,10 +69,13 @@
     dt.setDate(dt.getDate() - ((dt.getDay() + 6) % 7));
     return dateStr(dt);
   }
+  // Postseason games reuse the regular season's week numbers, so they get their own chip.
   function weekKeyOf(L, g) {
-    return hasWeekNumbers(L) ? String(g.week) : mondayOf(parseWhen(L, g.when).date || "1970-01-01");
+    if (!hasWeekNumbers(L)) return mondayOf(parseWhen(L, g.when).date || "1970-01-01");
+    return g.type === "POST" ? "post" : String(g.week);
   }
   function weekLabel(L, key) {
+    if (key === "post") return L.key === "CFB" ? "Bowls" : "Playoffs";
     if (hasWeekNumbers(L)) return "W" + key;
     const [y, m, d] = key.split("-").map(Number);
     return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -175,11 +178,19 @@
   // Phones fold it behind a button that shows the current league.
   let leaguesOpen = false;
   const PRO = ["NFL", "NBA", "NHL", "MLB"];
+  // A league is in season if it has a game within two weeks either side of today.
+  function inSeason(L) {
+    if (!L.hasData) return false;
+    const lo = dateStr(new Date(Date.now() - 14 * 864e5)), hi = dateStr(new Date(Date.now() + 14 * 864e5));
+    return L.data.games.some(g => { const d = parseWhen(L, g.when).date; return d && d >= lo && d <= hi; });
+  }
   function leagueTile(L, current) {
     const art = L.logo
       ? `<img src="${L.logo}" alt="">`
       : `<span class="lgt-txt" style="background:${L.color}">${L.name}</span>`;
-    return `<button type="button" class="lgt ${current === L.key ? "on" : ""} ${L.hasData ? "" : "soon"}" data-league="${L.key}" aria-pressed="${current === L.key}" aria-label="${L.name}${L.hasData ? "" : ", coming soon"}" title="${L.name}${L.hasData ? "" : " (coming soon)"}"><span class="lgt-art">${art}</span></button>`;
+    const off = !inSeason(L);
+    const note = !L.hasData ? " (coming soon)" : off ? " (off season)" : "";
+    return `<button type="button" class="lgt ${current === L.key ? "on" : ""} ${off ? "off" : ""}" data-league="${L.key}" aria-pressed="${current === L.key}" aria-label="${L.name}${note}" title="${L.name}${note}"><span class="lgt-art">${art}</span></button>`;
   }
   function leagueTiles(current, onlyShown) {
     const shown = LEAGUES.filter(L => !onlyShown || leagueShown(L.key));
@@ -207,12 +218,17 @@
     const today = todayStr();
     const stale = L.data.games.some(g => !isFinal(g) && parseWhen(L, g.when).date && parseWhen(L, g.when).date < today);
     const banner = stale ? `<div class="banner">${L.name} scores after ${esc(L.data.asOf)} aren't loaded yet, so those games show as scheduled.</div>` : "";
-    const keys = [...new Set(L.data.games.map(g => weekKeyOf(L, g)))].sort((a, b) => (hasWeekNumbers(L) ? a - b : a < b ? -1 : a > b ? 1 : 0));
+    const keys = [...new Set(L.data.games.map(g => weekKeyOf(L, g)))].sort((a, b) => {
+      if (a === "post" || b === "post") return a === b ? 0 : a === "post" ? 1 : -1;
+      return hasWeekNumbers(L) ? a - b : a < b ? -1 : a > b ? 1 : 0;
+    });
     let cur = view.week[L.key];
     if (!keys.includes(cur)) {
       if (hasWeekNumbers(L)) {
-        const finals = L.data.games.filter(isFinal).map(g => g.week);
-        cur = String(finals.length ? Math.max(...finals) : keys[keys.length - 1]);
+        // Open on the latest week that has results.
+        const finals = new Set(L.data.games.filter(isFinal).map(g => weekKeyOf(L, g)));
+        const withResults = keys.filter(k => finals.has(k));
+        cur = withResults.length ? withResults[withResults.length - 1] : keys[keys.length - 1];
       } else {
         const thisWeek = mondayOf(todayStr());
         cur = keys.includes(thisWeek) ? thisWeek : (keys.find(k => k >= thisWeek) || keys[keys.length - 1]);
