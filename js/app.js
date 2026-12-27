@@ -502,16 +502,16 @@
     const mine = LEAGUES.filter(L => leagueShown(L.key));
     const extra = LEAGUES.filter(L => !leagueShown(L.key));
     return `
-      <div class="section">College basketball</div>
-      <button class="switch-row ${prefs.cbbPower ? "on" : ""}" data-power="1" aria-pressed="${!!prefs.cbbPower}">
-        <span>Power conferences only<small>ACC, Big Ten, Big 12, Big East, SEC, Pac-12</small></span><span class="pip"></span></button>
       <div class="section">My leagues</div>
       ${mine.length ? `<div class="ltile-grid">${mine.map(tile).join("")}</div>` : '<div class="note">Add a league below to see it here.</div>'}
       <div class="section">Additional leagues</div>
       ${extra.length ? `<div class="ltile-grid">${extra.map(tile).join("")}</div>` : '<div class="note">All leagues are in My leagues.</div>'}
       <div class="section">Your teams</div>
       <div class="note">Used by the My teams filter on Calendar. Open a league to pick teams.</div>
-      ${teamDropdowns()}`;
+      ${teamDropdowns()}
+      <div class="section">College basketball</div>
+      <button class="switch-row ${prefs.cbbPower ? "on" : ""}" data-power="1" aria-pressed="${!!prefs.cbbPower}">
+        <span>Power conferences only<small>ACC, Big Ten, Big 12, Big East, SEC, Pac-12</small></span><span class="pip"></span></button>`;
   }
 
   // ---- Render ----
