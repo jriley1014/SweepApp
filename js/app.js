@@ -13,8 +13,8 @@
     { key: "NBA",  name: "NBA",        color: "#c9082a", logo: "https://a.espncdn.com/i/teamlogos/leagues/500/nba.png", src: "SWEEP_NBA" },
     { key: "NHL",  name: "NHL",        color: "#111111", logo: "https://a.espncdn.com/i/teamlogos/leagues/500/nhl.png", src: "SWEEP_NHL" },
     { key: "MLB",  name: "MLB",        color: "#002d72", logo: "https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png", src: "SWEEP_MLB", calendarYear: true },
-    { key: "CFB",  name: "College FB", color: "#1d428a", logo: "icons/ncaa-football.png", src: "SWEEP_CFB", college: true },
-    { key: "CBB",  name: "College BB", color: "#7a1f3d", logo: "icons/ncaa-basketball.png", src: "SWEEP_CBB", college: true },
+    { key: "CFB",  name: "College Football", color: "#1d428a", logo: "icons/ncaa-football.png", src: "SWEEP_CFB", college: true },
+    { key: "CBB",  name: "College Basketball", color: "#7a1f3d", logo: "icons/ncaa-basketball.png", src: "SWEEP_CBB", college: true },
     { key: "GOLF", name: "PGA",        color: "#2f6b3a", logo: "icons/pga-tour.webp", src: "SWEEP_GOLF" }
   ];
   const LG = {};
@@ -540,7 +540,6 @@
       ${extra.length ? `<div class="ltile-grid">${extra.map(tile).join("")}</div>` : '<div class="note">All leagues are in My leagues.</div>'}
       <div class="section">Your teams</div>
       <div class="note">Used by the My teams filter on Calendar. Open a league to pick teams.</div>
-      ${teamDropdowns()}
       ${teamDropdowns()}`;
   }
 
