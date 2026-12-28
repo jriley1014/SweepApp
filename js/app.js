@@ -403,7 +403,7 @@
     return `<div class="cal-day"><div class="cal-dayh"><span class="cal-daylabel">${label}</span><button type="button" class="cal-dayall ${allOpen ? "" : "closed"}" data-calday="${esc(ds)}" aria-label="Open or close all leagues for this day"><i aria-hidden="true">▾</i></button></div>${sections}</div>`;
   }
   // Big events panel colors by league (used where an event has no photo).
-  const SPORT_BG = { NFL: "#013369", CFB: "#1f5fa8", CBB: "#1f5fa8", MLB: "#002d72", NHL: "#000000", NBA: "#c8102e", GOLF: "#0b6b3a" };
+  const SPORT_BG = { NFL: "#013369", CFB: "#1f5fa8", CBB: "#1f5fa8", MLB: "#002d72", NHL: "#000000", NBA: "#c8102e", GOLF: "#b5162b" };
   function screenCalendar() {
     const filters = [["all", "All"], ["mine", "My teams"], ["events", "Big events"]];
     const start = view.calStart || todayStr();
@@ -419,7 +419,7 @@
       const rows = upcoming.map(e => {
         // Own picture if we have one, otherwise the sport's league logo on white, otherwise a colored panel.
         const lg = LEAGUES.find(L => L.name === e.sport) || LEAGUES.find(L => L.key === String(e.sport).toUpperCase());
-        const bg = esc(SPORT_BG[String(e.sport).toUpperCase()] || e.color || "#17261d");
+        const bg = esc(e.panel || SPORT_BG[String(e.sport).toUpperCase()] || e.color || "#17261d");
         const media = e.image && e.fit === "contain"
           ? `<div class="ev-img ev-logo" style="background:${bg}"><img class="${e.blend ? "blend-" + esc(e.blend) : ""}" src="${esc(e.image)}" alt=""></div>`
           : e.image
