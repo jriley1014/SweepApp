@@ -142,19 +142,26 @@ function convert(key, cfg, events, previous) {
       };
       byside[c.homeAway] = { abbr, score: toNum(c.score) };
     }
-    if (!byside.home || !byside.away) continue;
+    // Playoff games keep their place on the schedule even while a team is still TBD (as the CFB hub does).
+    const noteText = [ev.name || "", ...((comp.notes || ev.notes || []).map(n => n.headline || ""))].join(" ");
+    const isPlayoff = key === "CFB" && /playoff|\bCFP\b/i.test(noteText);
+    if (!byside.home || !byside.away) {
+      if (!isPlayoff) continue;
+      for (const h of ["home", "away"]) {
+        if (!byside[h]) byside[h] = { abbr: "TBD", score: null };
+      }
+      teams.TBD = teams.TBD || { name: "TBD", color: "#555555", alt: "#333333", logo: null, division: "" };
+    }
     // ESPN lists the London Lions (not an NBA team) in some preseason games; skip them.
     if (key === "NBA" && [byside.home.abbr, byside.away.abbr].includes("LON")) continue;
     const status = (ev.status && ev.status.type) || {};
     const oddsLine = (comp.odds || [])[0];
     const season = (ev.season || {});
-    // Playoff games are tagged from ESPN's event notes (e.g. "CFP Quarterfinal ..."), so the CFP event can show only those.
-    const noteText = [ev.name || "", ...((comp.notes || ev.notes || []).map(n => n.headline || ""))].join(" ");
     games.push({
       id: String(ev.id),
       week: (ev.week && ev.week.number) || null,
       type: season.type === 3 ? "POST" : "REG",
-      playoff: /playoff|\bCFP\b/i.test(noteText) || undefined,
+      playoff: isPlayoff || undefined,
       when: whenLabel(ev.date),
       away: byside.away.abbr,
       home: byside.home.abbr,
