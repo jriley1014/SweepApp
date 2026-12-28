@@ -37,6 +37,11 @@ jobs:
       - name: Run sync
         run: node scripts/sync.mjs ${{ steps.mode.outputs.args }}
 
+      - name: Pull Ringer headlines (daily)
+        if: github.event.schedule == '0 9 * * *' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: node scripts/ringer.mjs
+
       - name: Commit changed data
         run: |
           git config user.name "sweep-sync"

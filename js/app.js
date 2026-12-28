@@ -208,6 +208,18 @@
     return `<div class="section">Next big event</div>
       <article class="ev-card next-event">${media}<div class="ev-over"><b>${esc(e.name)}</b><span>${range}</span></div></article>`;
   }
+  // From The Ringer: one headline and link, shown on alternate days (headline and link only, no article text).
+  function ringerCard() {
+    const R = window.SWEEP_RINGER || {};
+    const items = R.items || [];
+    if (!items.length || Math.floor(Date.now() / 864e5) % 2 !== 0) return "";
+    const it = items[0];
+    return `<div class="section">From The Ringer</div>
+      <a class="ringer-card" href="${esc(it.url)}" target="_blank" rel="noopener">
+        <div class="hl">${esc(it.title)}</div>
+        <div class="sm">${fmtShort(it.date)} · Read on The Ringer</div>
+      </a>`;
+  }
   function screenDigest() {
     const bullets = D.bullets.map((b, i) => `
       <details class="bullet" style="--i:${i}">
@@ -225,6 +237,7 @@
       <div class="digest-date">${fmtLong(D.date)}</div>
       <div class="digest-meta">${esc(D.updated)}. Tap a sweep for more.</div>
       <div class="grid">${bullets}</div>
+      ${ringerCard()}
       ${waterCooler()}
       ${upNext()}`;
   }
