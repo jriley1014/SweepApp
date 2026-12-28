@@ -411,11 +411,12 @@ tr.out td { opacity:.55; }
 .dgst .section { margin-top:26px; }
 .dgst .section:first-child, .dgst > .digest-date + .grid { margin-top:0; }
 
-/* Launch: full-screen SWEEP word uncovered by a broom, then it moves into the header. */
+/* Launch: SWEEP word under dust, a broom sweeps the dust away, then the word moves into the header. */
 #intro { position:fixed; inset:0; z-index:200; background:#0b1510; overflow:hidden; display:flex; align-items:center; justify-content:center; }
 .intro-word { position:absolute; font:800 clamp(60px,18vw,120px)/0.85 "Barlow Condensed",sans-serif; letter-spacing:2px; color:#fff; white-space:nowrap; }
-.intro-cover { position:absolute; inset:0; background:#0b1510; animation:uncover 1s ease-in-out forwards; }
-.intro-broom { position:absolute; top:40%; left:-12%; width:120px; height:120px; color:#1f9d55; transform-origin:50% 8%; animation:introSweep 2s ease-in-out forwards; }
+/* Dust over the word. The broom clears it as it sweeps right; the swept area stays clear on the way back. */
+.intro-cover { position:absolute; inset:0; background:radial-gradient(rgba(255,255,255,.16) 1px, transparent 1.5px) 0 0/7px 7px, radial-gradient(rgba(255,255,255,.08) 2px, transparent 3px) 3px 4px/15px 15px, #2b3a31; animation:dustClear 2s ease-in-out forwards; }
+.intro-broom { position:absolute; top:40%; left:0; width:120px; height:120px; color:#1f9d55; transform-origin:50% 8%; animation:introSweep 2s ease-in-out forwards; }
 .intro-broom .ptr-broom { width:100%; height:100%; }
-@keyframes uncover { from { clip-path:inset(0 0 0 0); } to { clip-path:inset(0 0 0 100%); } }
-@keyframes introSweep { 0% { left:-12%; transform:rotate(-24deg); } 50% { left:100%; transform:rotate(24deg); } 100% { left:-12%; transform:rotate(-24deg); } }
+@keyframes dustClear { 0% { transform:translateX(0); } 50% { transform:translateX(calc(100vw + 60px)); } 100% { transform:translateX(calc(100vw + 60px)); } }
+@keyframes introSweep { 0% { transform:translateX(-12vw) rotate(-24deg); } 50% { transform:translateX(100vw) rotate(24deg); } 100% { transform:translateX(-12vw) rotate(-24deg); } }
