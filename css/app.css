@@ -243,9 +243,21 @@ nav a.tab:active { opacity:.6; }
 
 /* Pull to refresh indicator. */
 #ptr { position:fixed; top:0; left:50%; margin-left:-18px; width:36px; height:36px; border-radius:50%; background:var(--card); box-shadow:0 2px 6px rgba(0,0,0,.2); display:grid; place-items:center; z-index:20; opacity:0; pointer-events:none; transform:translate(-50%,-44px); }
-#ptr i { width:18px; height:18px; border:3px solid #d8ddd9; border-top-color:var(--green); border-radius:50%; display:block; }
-#ptr.spinning i { animation:ptrspin .8s linear infinite; }
-@keyframes ptrspin { to { transform:rotate(360deg); } }
+#ptr .ptr-broom { width:20px; height:20px; color:var(--green); transform-origin:50% 40%; }
+#ptr .dust { position:absolute; left:50%; top:24px; width:4px; height:4px; border-radius:50%; background:#c9cfca; opacity:0; }
+#ptr .d1 { margin-left:-14px; --dx:-10px; }
+#ptr .d2 { margin-left:2px; --dx:4px; }
+#ptr .d3 { margin-left:12px; --dx:12px; }
+#ptr.spinning .ptr-broom { animation:sweep .9s ease-in-out infinite; }
+#ptr.spinning .dust { animation:dust .9s ease-out infinite; }
+#ptr.spinning .d2 { animation-delay:.3s; }
+#ptr.spinning .d3 { animation-delay:.6s; }
+@keyframes sweep { 0%,100% { transform:translateX(-7px) rotate(-22deg); } 50% { transform:translateX(7px) rotate(16deg); } }
+@keyframes dust { 0% { opacity:0; transform:translate(0,0) scale(.5); } 25% { opacity:.8; } 100% { opacity:0; transform:translate(var(--dx),-12px) scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { #ptr.spinning .ptr-broom, #ptr.spinning .dust { animation:none; } }
+.next-event { border-radius:14px; color:#fff; padding:16px 16px 14px; box-shadow:0 1px 3px rgba(0,0,0,.12); margin-bottom:10px; }
+.next-event b { display:block; font:800 22px/1.1 "Barlow Condensed",sans-serif; }
+.next-event span { display:block; font:700 14px/1.2 Barlow,sans-serif; opacity:.9; margin-top:4px; }
 
 /* Press feedback on tappable controls. */
 .chip, .cal-h, .tbtn, .cbtn, .strip { transition:transform .35s cubic-bezier(.22,.61,.36,1); }

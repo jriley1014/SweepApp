@@ -163,6 +163,36 @@
       ? `<img class="sweep-logo" src="${L.logo}" alt="${esc(L.name)}">`
       : `<span class="sweep-logo broom" aria-hidden="true">${BROOM}</span>`;
   }
+  // Water cooler: the latest day with finished games, postseason first, then the closest finishes.
+  function waterCooler() {
+    const finals = [];
+    LEAGUES.forEach(L => {
+      if (!L.hasData || !leagueShown(L.key)) return;
+      L.data.games.forEach(g => {
+        if (!isFinal(g) || g.awayScore == null || g.homeScore == null) return;
+        const p = parseWhen(L, g.when);
+        if (p.date) finals.push({ L, g, p });
+      });
+    });
+    if (!finals.length) return "";
+    const latest = finals.reduce((m, x) => (x.p.date > m ? x.p.date : m), "");
+    const margin = x => Math.abs(x.g.awayScore - x.g.homeScore);
+    const day = finals.filter(x => x.p.date === latest)
+      .sort((a, b) => (b.g.type === "POST") - (a.g.type === "POST") || margin(a) - margin(b))
+      .slice(0, 4);
+    return `<div class="section">Water cooler</div>
+      <div class="note">Postseason and the closest finishes from ${fmtShort(latest)}.</div>
+      <div class="tiles-flat">${day.map((x, i) => calTile(x.L, x.g, x.p, i)).join("")}</div>`;
+  }
+  // Up next: the first big event that hasn't ended yet.
+  function upNext() {
+    const e = EV.filter(ev => (ev.end || ev.when) >= todayStr()).sort((x, y) => x.when.localeCompare(y.when))[0];
+    if (!e) return "";
+    const range = e.end && e.end !== e.when ? `${fmtShort(e.when)} – ${fmtShort(e.end)}` : fmtShort(e.when);
+    const bg = esc(e.panel || SPORT_BG[String(e.sport).toUpperCase()] || e.color || "#17261d");
+    return `<div class="section">Up next</div>
+      <div class="next-event" style="background:${bg}"><b>${esc(e.name)}</b><span>${range}</span></div>`;
+  }
   function screenDigest() {
     const bullets = D.bullets.map((b, i) => `
       <details class="bullet" style="--i:${i}">
@@ -179,7 +209,9 @@
     return `
       <div class="digest-date">${fmtLong(D.date)}</div>
       <div class="digest-meta">${esc(D.updated)}. Tap a sweep for more.</div>
-      <div class="grid">${bullets}</div>`;
+      <div class="grid">${bullets}</div>
+      ${waterCooler()}
+      ${upNext()}`;
   }
 
   // ---- Scores ----
@@ -629,7 +661,8 @@
     return Promise.all(loads).then(() => { loadLeagueData(); render(); });
   }
   const ptr = document.createElement("div");
-  ptr.id = "ptr"; ptr.setAttribute("aria-hidden", "true"); ptr.innerHTML = "<i></i>";
+  ptr.id = "ptr"; ptr.setAttribute("aria-hidden", "true");
+  ptr.innerHTML = `${BROOM.replace('class="mark"', 'class="ptr-broom"')}<b class="dust d1"></b><b class="dust d2"></b><b class="dust d3"></b>`;
   document.body.appendChild(ptr);
   function setPtr(d, spin) {
     ptr.style.transform = `translate(-50%, ${d - 44}px)`;
