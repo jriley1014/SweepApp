@@ -286,7 +286,7 @@
   const ALL = { key: "ALL", name: "All", color: "#17261d", logo: null, hasData: true };
   function leagueTiles(current, onlyShown) {
     const allTile = `<div class="cg">${leagueTile(ALL, current)}</div>`;
-    const shown = leagues().filter(L => (!onlyShown || leagueShown(L.key)) && !(current === "ALL" && !inSeason(L)));
+    const shown = leagues().filter(L => !onlyShown || leagueShown(L.key));
     const pro = shown.filter(L => PRO.includes(L.key)), more = shown.filter(L => !PRO.includes(L.key));
     const group = (label, list) => list.length ? `<div class="cg"><span class="cgl">${label}</span>${list.map(L => leagueTile(L, current)).join("")}</div>` : "";
     return allTile + group("Pro", pro) + (pro.length && more.length ? '<span class="csep"></span>' : "") + group("College & more", more);
