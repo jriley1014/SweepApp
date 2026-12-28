@@ -183,8 +183,10 @@
   // Water cooler: the latest day with finished games, ranked by how good both teams' records are.
   function waterCooler() {
     const finals = [];
+    // Pro leagues only: the water cooler is about the big games people talk about.
+    const PRO = ["NFL", "NBA", "NHL", "MLB"];
     leagues().forEach(L => {
-      if (!L.hasData || !leagueShown(L.key)) return;
+      if (!L.hasData || !leagueShown(L.key) || !PRO.includes(L.key)) return;
       L.data.games.forEach(g => {
         if (!isFinal(g) || g.awayScore == null || g.homeScore == null) return;
         const p = parseWhen(L, g.when);
