@@ -39,16 +39,33 @@
       const p = JSON.parse(localStorage.getItem(PREFS_KEY));
       if (p && typeof p === "object") {
         const teams = (Array.isArray(p.teams) ? p.teams : []).map(t => (t.includes(":") ? t : "NFL:" + t));
-        return { teams, hidden: Array.isArray(p.hidden) ? p.hidden : [] };
+        return { teams, hidden: Array.isArray(p.hidden) ? p.hidden : [], order: Array.isArray(p.order) ? p.order : [] };
       }
     } catch (e) { /* unavailable or corrupt */ }
-    return { teams: [], hidden: [] };
+    return { teams: [], hidden: [], order: [] };
   }
   function savePrefs() {
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) { /* ignore */ }
   }
   const prefs = loadPrefs();
   const leagueShown = key => !prefs.hidden.includes(key);
+  // Leagues in the viewer's chosen order. Leagues not yet ordered keep their default place at the end.
+  function leagues() {
+    const saved = prefs.order;
+    const rank = k => { const i = saved.indexOf(k); return i >= 0 ? i : 1000 + LEAGUES.findIndex(L => L.key === k); };
+    return LEAGUES.slice().sort((a, b) => rank(a.key) - rank(b.key));
+  }
+  // Swap a shown league with its shown neighbour (dir -1 = earlier, +1 = later). Hidden leagues keep their places.
+  function moveLeague(k, dir) {
+    const shown = leagues().map(L => L.key).filter(leagueShown);
+    const i = shown.indexOf(k), j = i + dir;
+    if (i < 0 || j < 0 || j >= shown.length) return;
+    const full = leagues().map(L => L.key);
+    const a = full.indexOf(shown[i]), b = full.indexOf(shown[j]);
+    [full[a], full[b]] = [full[b], full[a]];
+    prefs.order = full;
+    savePrefs();
+  }
   const POWER = ["ACC", "Big 12", "Big East", "Big Ten", "SEC", "Pac-12"];
   const isPower = (L, a) => POWER.includes((L.data.teams[a] || {}).conf);
   // College basketball shows only power conferences, except during March Madness (mid-March to early April).
@@ -66,7 +83,7 @@
   // ---- View state (in memory) ----
   const view = { league: "ALL", mode: "scores", week: {}, filter: "all" };
   function setDefaultWeeks() {
-    LEAGUES.forEach(L => { view.week[L.key] = null; });
+    leagues().forEach(L => { view.week[L.key] = null; });
   }
   // Leagues without week numbers (NBA, NHL, MLB, college basketball) use calendar weeks, Monday to Sunday.
   const hasWeekNumbers = L => L.data.games.some(g => g.week != null);
@@ -166,7 +183,7 @@
   // Water cooler: the latest day with finished games, ranked by how good both teams' records are.
   function waterCooler() {
     const finals = [];
-    LEAGUES.forEach(L => {
+    leagues().forEach(L => {
       if (!L.hasData || !leagueShown(L.key)) return;
       L.data.games.forEach(g => {
         if (!isFinal(g) || g.awayScore == null || g.homeScore == null) return;
@@ -195,7 +212,7 @@
     const e = EV.filter(ev => (ev.end || ev.when) >= todayStr()).sort((x, y) => x.when.localeCompare(y.when))[0];
     if (!e) return "";
     const range = e.end && e.end !== e.when ? `${fmtShort(e.when)} – ${fmtShort(e.end)}` : fmtShort(e.when);
-    const lg = LEAGUES.find(L => L.name === e.sport) || LEAGUES.find(L => L.key === String(e.sport).toUpperCase());
+    const lg = leagues().find(L => L.name === e.sport) || leagues().find(L => L.key === String(e.sport).toUpperCase());
     const bg = esc(e.panel || SPORT_BG[String(e.sport).toUpperCase()] || e.color || "#17261d");
     const media = e.image && e.fit === "contain"
       ? `<div class="ev-img ev-logo" style="background:${bg}"><img class="${e.blend ? "blend-" + esc(e.blend) : ""}" style="${e.scale ? `transform:scale(${Number(e.scale)})` : ""}" src="${esc(e.image)}" alt=""></div>`
@@ -269,13 +286,13 @@
   const ALL = { key: "ALL", name: "All", color: "#17261d", logo: null, hasData: true };
   function leagueTiles(current, onlyShown) {
     const allTile = `<div class="cg">${leagueTile(ALL, current)}</div>`;
-    const shown = LEAGUES.filter(L => (!onlyShown || leagueShown(L.key)) && !(current === "ALL" && !inSeason(L)));
+    const shown = leagues().filter(L => (!onlyShown || leagueShown(L.key)) && !(current === "ALL" && !inSeason(L)));
     const pro = shown.filter(L => PRO.includes(L.key)), more = shown.filter(L => !PRO.includes(L.key));
     const group = (label, list) => list.length ? `<div class="cg"><span class="cgl">${label}</span>${list.map(L => leagueTile(L, current)).join("")}</div>` : "";
     return allTile + group("Pro", pro) + (pro.length && more.length ? '<span class="csep"></span>' : "") + group("College & more", more);
   }
   function leaguePicker() {
-    const cur = view.league === "ALL" ? ALL : LEAGUES.find(L => L.key === view.league) || LEAGUES[0];
+    const cur = view.league === "ALL" ? ALL : leagues().find(L => L.key === view.league) || LEAGUES[0];
     const btn = `<button type="button" class="cbtn ${leaguesOpen ? "open" : ""}" id="lgbtn" aria-expanded="${leaguesOpen}" aria-controls="lgrow"><span class="lgt-art">${cur.logo ? `<img src="${cur.logo}" alt="">` : `<span class="lgt-txt" style="background:${cur.color}">${cur.name}</span>`}</span><span class="cbtn-name">${cur.name}${cur.hasData ? "" : " · soon"}</span><i aria-hidden="true">▼</i></button>`;
     return `${btn}<div class="lgrow ${leaguesOpen ? "open" : ""}" id="lgrow" role="group" aria-label="Leagues">${leagueTiles(view.league, true)}</div>`;
   }
@@ -313,7 +330,7 @@
     const today = todayStr();
     const rank = g => (g.status === "live" ? 0 : isFinal(g) ? 2 : 1);
     const live = [], byLeague = [];
-    LEAGUES.forEach(L => {
+    leagues().forEach(L => {
       if (!L.hasData || !leagueShown(L.key)) return;
       const games = [];
       L.data.games.forEach(g => {
@@ -332,7 +349,7 @@
         <div class="all-h">${leagueBadge(L)}<span>${esc(L.name)}</span></div>
         <div class="grid">${list.map(({ L: l, g, p }) => strip(l, g, p, idx++, false)).join("")}</div></section>`;
     const liveBlock = live.length
-      ? `<div class="section live-h">Live now</div>${LEAGUES.map(L => ({ L, games: live.filter(x => x.L === L) })).filter(x => x.games.length).map(x => group(x.L, x.games)).join("")}`
+      ? `<div class="section live-h">Live now</div>${leagues().map(L => ({ L, games: live.filter(x => x.L === L) })).filter(x => x.games.length).map(x => group(x.L, x.games)).join("")}`
       : "";
     const todayBlock = byLeague.map(({ L, games }) => group(L, games)).join("");
     return `${liveBlock}<div class="section">Today</div>${todayBlock}`;
@@ -443,7 +460,7 @@
   }
   function calDaySection(ds, entries) {
     let shownL = 0, idx = 0;
-    const sections = LEAGUES.filter(L => entries.some(e => e.L === L)).map(L => {
+    const sections = leagues().filter(L => entries.some(e => e.L === L)).map(L => {
       const list = entries.filter(e => e.L === L);
       const key = `${ds}|${L.key}`;
       const open = calIsOpen(key);
@@ -454,10 +471,10 @@
         <div class="cal-body"><div class="cal-inner"><div class="tiles">${list.map(({ g, p }) => calTile(L, g, p, Math.min(idx++, 8))).join("")}</div></div></div>
       </section>`;
     }).join("");
-    const allOpen = LEAGUES.filter(L => entries.some(e => e.L === L)).every(L => calIsOpen(`${ds}|${L.key}`));
+    const allOpen = leagues().filter(L => entries.some(e => e.L === L)).every(L => calIsOpen(`${ds}|${L.key}`));
     // My teams: no league drawers, just that day's games for the followed teams.
     if (view.filter === "mine") {
-      const flat = LEAGUES.filter(L => entries.some(e => e.L === L)).flatMap(L => entries.filter(e => e.L === L).map(({ g, p }) => calTile(L, g, p, Math.min(idx++, 8))));
+      const flat = leagues().filter(L => entries.some(e => e.L === L)).flatMap(L => entries.filter(e => e.L === L).map(({ g, p }) => calTile(L, g, p, Math.min(idx++, 8))));
       const tlabel = `${fmtShort(ds)}${ds === todayStr() ? ` <span class="cal-today-tag">Today</span>` : ""}`;
       return `<div class="cal-day"><div class="cal-dayh"><span class="cal-daylabel">${tlabel}</span></div><div class="tiles tiles-flat">${flat.join("")}</div></div>`;
     }
@@ -480,7 +497,7 @@
       const range = e => e.end && e.end !== e.when ? `${fmtShort(e.when)} – ${fmtShort(e.end)}` : fmtShort(e.when);
       const rows = upcoming.map(e => {
         // Own picture if we have one, otherwise the sport's league logo on white, otherwise a colored panel.
-        const lg = LEAGUES.find(L => L.name === e.sport) || LEAGUES.find(L => L.key === String(e.sport).toUpperCase());
+        const lg = leagues().find(L => L.name === e.sport) || leagues().find(L => L.key === String(e.sport).toUpperCase());
         const bg = esc(e.panel || SPORT_BG[String(e.sport).toUpperCase()] || e.color || "#17261d");
         const media = e.image && e.fit === "contain"
           ? `<div class="ev-img ev-logo" style="background:${bg}"><img class="${e.blend ? "blend-" + esc(e.blend) : ""}" style="${e.scale ? `transform:scale(${Number(e.scale)})` : ""}" src="${esc(e.image)}" alt=""></div>`
@@ -501,7 +518,7 @@
     // Collect games from every visible league, from the start date for a stretch of days.
     const end = addDays(start, calDays - 1);
     const days = {};
-    LEAGUES.forEach(L => {
+    leagues().forEach(L => {
       if (!L.hasData || !leagueShown(L.key)) return;
       L.data.games.forEach(g => {
         if (!gameVisible(L, g)) return;
@@ -595,7 +612,7 @@
   }, true);
   function teamDropdowns() {
     let leagueIdx = 0;
-    const parts = LEAGUES.filter(L => L.hasData).map(L => {
+    const parts = leagues().filter(L => L.hasData).map(L => {
       // One level per league: every team in the league, alphabetical.
       const teams = Object.keys(L.data.teams).filter(a => (!L.college || L.data.teams[a].d1 === true) && (!cbbLimited(L) || isPower(L, a)));
       teams.sort((x, y) => team(L, x).name.localeCompare(team(L, y).name));
@@ -609,21 +626,26 @@
   }
   function screenCustomize() {
     // Leagues are tiles: "My leagues" (shown, red − to remove) and "Additional leagues" (hidden, green + to add).
-    const tile = L => {
+    const tile = (L, move) => {
       const shown = leagueShown(L.key);
       const art = L.logo ? `<img src="${L.logo}" alt="">` : `<span class="lgt-txt" style="background:${L.color}">${L.name}</span>`;
-      return `<div class="ltile">
+      const arrows = move ? `<div class="ltile-move">
+          <button type="button" data-move="${L.key}" data-dir="-1" aria-label="Move ${L.name} earlier" ${move.first ? "disabled" : ""}>&#9664;</button>
+          <button type="button" data-move="${L.key}" data-dir="1" aria-label="Move ${L.name} later" ${move.last ? "disabled" : ""}>&#9654;</button>
+        </div>` : "";
+      return `<div class="ltile ${move ? "mv" : ""}">
         <div class="ltile-art">${art}</div>
         <div class="ltile-name">${L.name}${L.hasData ? "" : "<small>soon</small>"}</div>
+        ${arrows}
         <button type="button" class="ltile-btn ${shown ? "minus" : "plus"}" data-hide="${L.key}"
           aria-label="${shown ? "Remove" : "Add"} ${L.name} ${shown ? "from" : "to"} my leagues">${shown ? "&minus;" : "+"}</button>
       </div>`;
     };
-    const mine = LEAGUES.filter(L => leagueShown(L.key));
-    const extra = LEAGUES.filter(L => !leagueShown(L.key));
+    const mine = leagues().filter(L => leagueShown(L.key));
+    const extra = leagues().filter(L => !leagueShown(L.key));
     return `
       <div class="section">My leagues</div>
-      ${mine.length ? `<div class="ltile-grid">${mine.map(tile).join("")}</div>` : '<div class="note">Add a league below to see it here.</div>'}
+      ${mine.length ? `<div class="ltile-grid">${mine.map((L, i) => tile(L, { first: i === 0, last: i === mine.length - 1 })).join("")}</div>` : '<div class="note">Add a league below to see it here.</div>'}
       <div class="section">Additional leagues</div>
       ${extra.length ? `<div class="ltile-grid">${extra.map(tile).join("")}</div>` : '<div class="note">All leagues are in My leagues.</div>'}
       <div class="section">Your teams</div>
@@ -651,7 +673,7 @@
   // ---- Events (delegated) ----
   document.addEventListener("click", e => {
     if (e.target.closest("#lgbtn")) { leaguesOpen = !leaguesOpen; render(); return; }
-    const t = e.target.closest("[data-team],[data-hide],[data-league],[data-week],[data-filter],[data-cal],[data-calday],[data-gx],[data-today],[data-more],[data-mode]");
+    const t = e.target.closest("[data-team],[data-hide],[data-move],[data-league],[data-week],[data-filter],[data-cal],[data-calday],[data-gx],[data-today],[data-more],[data-mode]");
     if (!t) return;
     if (t.dataset.gx) {
       const k = t.dataset.gx, nowOpen = !openGames.has(k);
@@ -695,6 +717,8 @@
       const k = t.dataset.hide;
       prefs.hidden = leagueShown(k) ? prefs.hidden.concat(k) : prefs.hidden.filter(x => x !== k);
       savePrefs();
+    } else if (t.dataset.move) {
+      moveLeague(t.dataset.move, +t.dataset.dir);
     } else if (t.dataset.league) {
       view.league = t.dataset.league;
     } else if (t.dataset.mode) {
@@ -772,10 +796,10 @@
     const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()).map(x => [x.type, x.value]));
     return `${p.year}${p.month}${p.day}`;
   };
-  const anyLive = () => LEAGUES.some(L => L.hasData && L.data.games.some(g => g.status === "live"));
+  const anyLive = () => leagues().some(L => L.hasData && L.data.games.some(g => g.status === "live"));
   async function refreshLive() {
     const today = todayStr();
-    const targets = LEAGUES.filter(L => ESPN_PATH[L.key] && L.hasData && leagueShown(L.key)
+    const targets = leagues().filter(L => ESPN_PATH[L.key] && L.hasData && leagueShown(L.key)
       && L.data.games.some(g => g.status === "live" || (parseWhen(L, g.when).date === today && !isFinal(g))));
     if (!targets.length) return;
     let changed = false;

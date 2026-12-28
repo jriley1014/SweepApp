@@ -278,6 +278,12 @@ nav a.tab:active { opacity:.6; }
 .ltile-btn.minus { background:#e0283c; }
 .ltile-btn.plus { background:#1f9d55; }
 .ltile-btn:active { transform:scale(.9); }
+/* Reorder arrows on My leagues tiles */
+.ltile.mv { height:96px; }
+.ltile-move { display:flex; gap:6px; justify-content:center; }
+.ltile-move button { width:26px; height:20px; border:0; border-radius:6px; background:var(--line); color:var(--ink); font-size:10px; line-height:1; cursor:pointer; padding:0; }
+.ltile-move button:disabled { opacity:.3; cursor:default; }
+.ltile-move button:active:not(:disabled) { transform:scale(.92); }
 
 /* Scores: All view, grouped by league with live games first. */
 .all-sec { margin-bottom:12px; }
@@ -387,6 +393,7 @@ tr.out td { opacity:.55; }
   .cal-inner > .tiles, .cal-day > .tiles { grid-template-columns:repeat(8,minmax(0,1fr)); }
   .ltile-grid { grid-template-columns:repeat(8,minmax(0,1fr)); max-width:980px; gap:10px; }
   .ltile { height:64px; }
+  .ltile.mv { height:84px; }
   .ltile-art { height:34px; }
   .ltile-art .lgt-txt { width:34px; height:34px; font-size:10px; }
   .ltile-name { font-size:11px; }
