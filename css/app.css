@@ -63,7 +63,7 @@ header .title.green { color:#0f5a2c; }
 .txt-badge { display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:26px; border-radius:6px; color:#fff; font:800 12px/1 "Barlow Condensed",sans-serif; padding:0 5px; }
 
 /* Digest */
-.digest-date { font:800 26px/1.05 "Barlow Condensed",sans-serif; margin:4px 2px 2px; }
+.digest-date { font:800 26px/1.05 "Barlow Condensed",sans-serif; margin:4px 2px 18px; }
 .digest-meta { font-size:13px; color:var(--muted); margin:0 2px 12px; }
 .bullet { background:var(--card); border-radius:14px; margin-bottom:10px; box-shadow:0 1px 2px rgba(0,0,0,.06); overflow:hidden; animation:fadeUp .8s cubic-bezier(.22,.61,.36,1) both; animation-delay:calc(var(--i,0)*100ms); }
 .bullet summary { list-style:none; cursor:pointer; padding:12px 14px; display:flex; gap:10px; align-items:flex-start; }
@@ -73,9 +73,9 @@ header .title.green { color:#0f5a2c; }
 .sweep-logo.broom .mark { width:18px; height:18px; margin:0; }
 .bullet .hl { font-weight:700; font-size:16px; line-height:1.25; }
 .bullet .sm { font-size:14px; color:var(--muted); margin-top:3px; }
-.bullet .more { padding:0 14px 12px 38px; font-size:14px; color:#374151; }
+.bullet .more { padding:0 14px 14px 38px; font-size:15px; line-height:1.45; color:var(--ink); }
 .bullet .more a { color:var(--green); font-weight:700; }
-.bullet .more .when { font-size:12px; color:var(--muted); margin-top:6px; }
+.bullet .more .when { font-size:13px; color:var(--muted); margin-top:8px; }
 .bullet summary .chev { margin-left:auto; color:var(--muted); font-size:12px; transition:transform .4s cubic-bezier(.22,.61,.36,1); }
 .bullet[open] summary .chev { transform:rotate(180deg); }
 
