@@ -1,44 +1,44 @@
 // Daily digest. Refreshed by hand for now: replace this file each morning.
 // Every bullet links to its source. "dated" says whether the source's date was confirmed.
 window.SWEEP_DIGEST = {
-  date: "2026-12-26",
-  updated: "Hand-checked Dec 26, 2026",
+  date: "2026-12-28",
+  updated: "Checked Dec 28, 2026",
   bullets: [
     {
-      headline: "NFL Week 16 Christmas games are done, and the playoff race is tightening",
+      headline: "The Bears clinched an NFL playoff berth with a Christmas win over the Packers",
       league: "NFL",
-      summary: "Christmas slate recap, with Week 17 playoff implications ahead.",
-      details: "CBS Sports' newsletter recaps the Christmas games and previews the weekend, which includes several games that matter for playoff seeding.",
-      source: "CBS Sports",
-      url: "https://www.cbssports.com/nfl/news/lions-playoffs-nikola-jokic-christmas-triple-double-nfl-week-17-playoff-implications",
-      dated: false
-    },
-    {
-      headline: "Nikola Jokić posted a Christmas triple-double",
-      league: "NBA",
-      summary: "Christmas NBA game highlight.",
-      details: "Same CBS Sports newsletter. Game details are not in our data yet.",
-      source: "CBS Sports",
-      url: "https://www.cbssports.com/nfl/news/lions-playoffs-nikola-jokic-christmas-triple-double-nfl-week-17-playoff-implications",
-      dated: false
-    },
-    {
-      headline: "College sports: eligibility chaos, and Congress steps in",
-      league: "",
-      summary: "AP's year-end look at college sports governance.",
-      details: "An AP story moved Dec. 23 describes eligibility disputes, expulsion threats, and Congress taking a larger role in college sports.",
-      source: "AP via World Baseball",
-      url: "https://www.worldbaseball.com/news/ap-sports-digest-ap-1ecfa2",
+      summary: "Chicago beat Green Bay 21-19 on Christmas Day.",
+      details: "Fox Sports' playoff picture, updated Dec. 25, has the Bears clinching a berth with the 21-19 win, and lays out the remaining Week 16 seeding battles.",
+      source: "Fox Sports",
+      url: "https://www.foxsports.com/stories/nfl/nfl-playoff-picture-bracket-afc-nfc-seeds-week-16",
       dated: true
     },
     {
-      headline: "Netflix won U.S. rights to stream the 2030 and 2034 men's World Cups",
-      league: "",
-      summary: "FIFA media rights announcement.",
-      details: "FIFA announced the rights decision, which was reported in the AP sports digest. The announcement date is not confirmed in our source.",
-      source: "AP via World Baseball",
-      url: "https://www.worldbaseball.com/news/ap-sports-digest-ap-7f1cb5",
-      dated: false
+      headline: "Miami and Utah open the College Football Playoff quarterfinals",
+      league: "CFB",
+      summary: "No. 7 Miami plays No. 2 Utah in the Fiesta Bowl on Dec. 30.",
+      details: "ABC7 Chicago's first look at the quarterfinals lists Miami vs. Utah as the first quarterfinal game, on Dec. 30 in the Fiesta Bowl.",
+      source: "ABC7 Chicago",
+      url: "https://abc7chicago.com/post/college-football-playoff-2026-quarterfinal-first-look/20179576/",
+      dated: true
+    },
+    {
+      headline: "Georgia meets BYU in the Peach Bowl on Friday, Jan. 1",
+      league: "CFB",
+      summary: "Georgia is the favorite, by 17 points.",
+      details: "AP's preview gives the Peach Bowl kickoff as 4 p.m. ET on Friday, Jan. 1, with Georgia favored by 17.",
+      source: "AP via WDBO",
+      url: "https://www.wdbo.com/sports/iowa-texas-byu/HTGTL5IS24ZQBHNOQOFFXNYHQM/",
+      dated: true
+    },
+    {
+      headline: "Arizona economists estimate the MLB lockout could cost local businesses over $500 million",
+      league: "MLB",
+      summary: "The estimate covers Valley businesses in Arizona.",
+      details: "KTVK/KPHO's Dec. 18 story reports an economists' estimate of the cost of the MLB lockout to Arizona's Valley businesses.",
+      source: "azfamily (KTVK/KPHO)",
+      url: "https://www.azfamily.com/2026/12/20/fiesta-bowl-battle-coming-between-u-utes-cfp-quarterfinals/",
+      dated: true
     }
   ]
 };
