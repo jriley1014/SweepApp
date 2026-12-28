@@ -344,8 +344,9 @@
     const offseason = offseasonCard(L);
     const modes = `<div class="seg" role="group" aria-label="View">
       <button class="${view.mode === "scores" ? "on" : ""}" data-mode="scores">Scores</button>
-      <button class="${view.mode === "standings" ? "on" : ""}" data-mode="standings">Standings</button></div>`;
+      <button class="${view.mode === "standings" ? "on" : ""}" data-mode="standings">Standings</button>${oddsFor(L) ? `<button class="${view.mode === "odds" ? "on" : ""}" data-mode="odds">Odds</button>` : ""}</div>`;
     if (view.mode === "standings") return `${picker}${modes}${standingsBlocks(L, true)}`;
+    if (view.mode === "odds" && oddsFor(L)) return `${picker}${modes}${oddsBlock(L)}`;
 
     const today = todayStr();
     const recent = dateStr(new Date(Date.now() - 3 * 864e5));
@@ -544,6 +545,25 @@
       rows: groups[div].sort((x, y) => pct(rec[y]) - pct(rec[x]) || team(L, x).name.localeCompare(team(L, y).name))
     }));
     return { rec, last, sorted };
+  }
+  // Championship odds from FanDuel (data/odds.js), top 10 per league.
+  function oddsFor(L) {
+    const o = window.SWEEP_ODDS && window.SWEEP_ODDS.leagues && window.SWEEP_ODDS.leagues[L.key];
+    return o && o.outcomes && o.outcomes.length ? o : null;
+  }
+  function oddsBlock(L) {
+    const o = oddsFor(L);
+    const prob = p => p < 0 ? -p / (-p + 100) : 100 / (p + 100);
+    const top = Math.max(...o.outcomes.map(x => prob(x.price)));
+    const price = p => (p > 0 ? "+" : "") + p;
+    return `<div class="odds">
+      <p class="odds-note">${esc(o.title || "Championship")} odds at FanDuel. Updated ${esc(o.updated ? fmtLong(o.updated.slice(0, 10)) : (window.SWEEP_ODDS.updated || ""))}. Odds change, so check FanDuel before you bet.</p>
+      ${o.outcomes.map((x, i) => `<div class="odds-row">
+        <span class="odds-rank">${i + 1}</span>
+        <span class="odds-name">${esc(x.name)}</span>
+        <span class="odds-bar"><i style="width:${Math.round(prob(x.price) / top * 100)}%"></i></span>
+        <span class="odds-price">${price(x.price)}</span></div>`).join("")}
+    </div>`;
   }
   function standingsBlocks(L, compact) {
     const { rec, last, sorted } = standingsFor(L);
