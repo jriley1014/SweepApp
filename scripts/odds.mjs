@@ -46,7 +46,7 @@ if (sports) for (const [key, cfg] of Object.entries(LEAGUES)) {
   try {
     const pick = sports.find(s => s.active && s.has_outrights && s.key.startsWith(cfg.prefix) && cfg.want.test(s.key));
     if (!pick) throw new Error("no active championship market listed");
-    const data = await getJSON(`/sports/${pick.key}/odds?regions=us&markets=outrights&oddsFormat=american`);
+    const data = await getJSON(`/sports/${pick.key}/odds?regions=us,us2&markets=outrights&oddsFormat=american`);
     const fd = (data.bookmakers || []).find(b => b.key === "fanduel");
     const market = fd && fd.markets && fd.markets.find(m => m.key === "outrights");
     if (!market) {
