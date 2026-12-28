@@ -189,7 +189,7 @@
       .slice(0, 3);
     return `<div class="section">Water cooler</div>
       <div class="note">Best records on the field from ${fmtShort(latest)}.</div>
-      <div class="tiles-flat">${day.map((x, i) => calTile(x.L, x.g, x.p, i)).join("")}</div>`;
+      <div class="tiles-flat wc">${day.map((x, i) => calTile(x.L, x.g, x.p, i)).join("")}</div>`;
   }
   // Next big event: the first one that hasn't ended, with its tile photo (or league panel).
   function upNext() {

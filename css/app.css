@@ -356,3 +356,10 @@ tr.out td { opacity:.55; }
 .odds-bar { height: 8px; border-radius: 4px; background: rgba(0,0,0,.08); overflow: hidden; }
 .odds-bar i { display: block; height: 100%; background: #2fbf5b; border-radius: 4px; }
 .odds-price { font: 800 15px/1 Barlow, sans-serif; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Desktop sizing: calendar tiles five across, water cooler tiles at calendar width, next big event at one Big Events card width. */
+@media (min-width:900px) {
+  .cal-inner > .tiles { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .tiles-flat.wc { grid-template-columns:repeat(3,200px); justify-content:start; }
+  .next-event { width:calc((100% - 30px) / 4); aspect-ratio:4/3; }
+}
