@@ -549,7 +549,7 @@
     const { rec, last, sorted } = standingsFor(L);
     const blocks = sorted.map(({ div, rows }) => `
       <div class="div"><h3>${esc(div)}</h3>
-        <table class="${compact ? "compact" : ""}"><tr><th class="name">Team</th><th>W</th><th>L</th><th>T</th></tr>
+        <table class="${compact ? "compact" : ""}">
         ${rows.map(a => `<tr><td class="name">${teamLogo(L, a)}${esc(team(L, a).name)}</td><td>${rec[a].w}</td><td>${rec[a].l}</td><td>${rec[a].t}</td></tr>`).join("")}
         </table></div>`).join("");
     return `<div class="note">Based on final games through ${last ? fmtShort(last) : "the latest data"}.</div>${blocks}`;
