@@ -127,7 +127,8 @@ function convert(key, cfg, events, previous) {
     for (const c of comp.competitors || []) {
       const t = c.team || {};
       const abbr = t.abbreviation;
-      if (!abbr) continue;
+      // AL and NL are the All-Star game sides, not real teams: leave them out.
+      if (!abbr || ["AL", "NL"].includes(abbr)) continue;
       // Match the old entry by abbreviation, or by name when ESPN changed the abbreviation.
       const byName = Object.values(prevTeams).find(p => p.name === (t.shortDisplayName || t.name));
       const prev = prevTeams[abbr] || byName || {};
