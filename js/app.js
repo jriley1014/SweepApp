@@ -561,7 +561,7 @@
   // ---- Events (delegated) ----
   document.addEventListener("click", e => {
     if (e.target.closest("#lgbtn")) { leaguesOpen = !leaguesOpen; render(); return; }
-    const t = e.target.closest("[data-team],[data-hide],[data-league],[data-week],[data-filter],[data-cal],[data-calday],[data-gx],[data-today],[data-more]");
+    const t = e.target.closest("[data-team],[data-hide],[data-league],[data-week],[data-filter],[data-cal],[data-calday],[data-gx],[data-today],[data-more],[data-mode]");
     if (!t) return;
     if (t.dataset.gx) {
       const k = t.dataset.gx, nowOpen = !openGames.has(k);
