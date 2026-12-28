@@ -423,7 +423,7 @@
         const media = e.image && e.fit === "contain"
           ? `<div class="ev-img ev-logo" style="background:${bg}"><img class="${e.blend ? "blend-" + esc(e.blend) : ""}" src="${esc(e.image)}" alt=""></div>`
           : e.image
-          ? `<img class="ev-img" src="${esc(e.image)}" alt="">`
+          ? `<img class="ev-img" style="${e.zoom ? `transform:scale(${Number(e.zoom)})` : ""}" src="${esc(e.image)}" alt="">`
           : lg && lg.logo
             ? `<div class="ev-img ev-logo" style="background:${bg}"><img src="${esc(lg.logo)}" alt=""></div>`
             : `<div class="ev-img ev-ph" style="background:${bg}"></div>`;
