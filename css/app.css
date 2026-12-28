@@ -370,8 +370,13 @@ tr.out td { opacity:.55; }
 /* Desktop sizing: calendar tiles five across, water cooler tiles at calendar width, next big event at one Big Events card width. */
 @media (min-width:900px) {
   .cal-inner > .tiles { grid-template-columns:repeat(5,minmax(0,1fr)); }
-  .tiles-flat.wc { grid-template-columns:repeat(3,200px); justify-content:start; }
-  .next-event { width:calc((100% - 30px) / 4); aspect-ratio:4/3; }
+  /* Sweeps on desktop: water cooler and matchup tiles fill the page three across, at Scores size. */
+  .tiles-flat.wc { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+  .tiles-flat.wc .tb { height:58px; }
+  .tiles-flat.wc .tlogo { width:64px; height:64px; }
+  .tiles-flat.wc .ts { font-size:24px; right:12px; }
+  .tiles-flat.wc .tf { font-size:11px; padding:4px 7px; }
+  .next-event { width:100%; aspect-ratio:3/1; }
 }
 
 /* Desktop league picker and standings: smaller tiles, standings in a tidy two-column block, bigger logos. */
