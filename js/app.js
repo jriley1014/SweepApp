@@ -393,6 +393,12 @@
       </section>`;
     }).join("");
     const allOpen = LEAGUES.filter(L => entries.some(e => e.L === L)).every(L => calIsOpen(`${ds}|${L.key}`));
+    // My teams: no league drawers, just that day's games for the followed teams.
+    if (view.filter === "mine") {
+      const flat = LEAGUES.filter(L => entries.some(e => e.L === L)).flatMap(L => entries.filter(e => e.L === L).map(({ g, p }) => calTile(L, g, p, Math.min(idx++, 8))));
+      const tlabel = `${fmtShort(ds)}${ds === todayStr() ? ` <span class="cal-today-tag">Today</span>` : ""}`;
+      return `<div class="cal-day"><div class="cal-dayh"><span class="cal-daylabel">${tlabel}</span></div><div class="tiles tiles-flat">${flat.join("")}</div></div>`;
+    }
     const label = `${fmtShort(ds)}${ds === todayStr() ? ` <span class="cal-today-tag">Today</span>` : ""}`;
     return `<div class="cal-day"><div class="cal-dayh"><span class="cal-daylabel">${label}</span><button type="button" class="cal-dayall ${allOpen ? "" : "closed"}" data-calday="${esc(ds)}" aria-label="Open or close all leagues for this day"><i aria-hidden="true">▾</i></button></div>${sections}</div>`;
   }

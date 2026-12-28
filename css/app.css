@@ -305,6 +305,7 @@ nav a.tab:active { opacity:.6; }
 .cal-dayall i { transition:transform .75s cubic-bezier(.22,.61,.36,1); transform:rotate(180deg); font-style:normal; font-size:14px; }
 .cal-dayall.closed i { transform:none; }
 @media (prefers-reduced-motion: reduce) { .cal-dayall i { transition:none; } }
+.tiles-flat { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:6px; }
 .cal-today-tag { background:var(--green); color:#fff; font:800 11px/1 Barlow,sans-serif; letter-spacing:.06em; padding:4px 7px; border-radius:999px; }
 .cal-day:first-of-type .cal-dayh { margin-top:2px; }
 .cal-more { width:100%; margin:14px 0 20px; padding:12px; border:0; border-radius:12px; background:var(--card); font:700 15px Barlow,sans-serif; color:var(--green); cursor:pointer; }
