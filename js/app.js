@@ -857,7 +857,7 @@
     const intro = document.createElement("div");
     intro.id = "intro";
     intro.setAttribute("aria-hidden", "true");
-    intro.innerHTML = `<div class="intro-word">SWEEP</div><div class="intro-cover"></div><div class="intro-broom">${BROOM.replace('class="mark"', 'class="ptr-broom"')}</div>`;
+    intro.innerHTML = `<div class="intro-wrap"><div class="intro-word">SWEEP</div><div class="intro-dust"></div></div><div class="intro-broom">${BROOM.replace('class="mark"', 'class="ptr-broom"')}</div>`;
     document.body.appendChild(intro);
     const word = intro.querySelector(".intro-word");
     const target = document.querySelector("header .brand");
