@@ -35,10 +35,10 @@ window.SWEEP_DIGEST = {
       headline: "Arizona economists estimate the MLB lockout could cost Valley businesses a large sum",
       league: "MLB",
       summary: "The estimate covers Valley businesses in Arizona.",
-      details: "KTVK/KPHO's Dec. 18 story reports an economists' estimate of what the MLB lockout could cost Valley businesses. The headline's dollar figure was cut off in our source, so check the article for it.",
+      details: "KTVK/KPHO reports an economists' estimate of what the MLB lockout could cost Valley businesses. The article date and the dollar figure were not visible in our source, so check the article.",
       source: "azfamily (KTVK/KPHO)",
       url: "https://www.azfamily.com/2026/12/20/fiesta-bowl-battle-coming-between-u-utes-cfp-quarterfinals/",
-      dated: true
+      dated: false
     }
   ]
 };
