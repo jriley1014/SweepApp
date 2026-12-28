@@ -205,8 +205,12 @@
       : lg && lg.logo
         ? `<div class="ev-img ev-logo" style="background:${bg}"><img src="${esc(lg.logo)}" alt=""></div>`
         : `<div class="ev-img ev-ph" style="background:${bg}"></div>`;
+    // Scorebugs for games in this event's league on the event's dates, when the schedule has any.
+    const last = e.end || e.when;
+    const games = lg && lg.hasData && lg.data ? lg.data.games.filter(g => { const d = parseWhen(lg, g.when).date; return d && d >= e.when && d <= last; }) : [];
+    const tiles = games.length ? `<div class="tiles-flat wc">${games.map((g, i) => calTile(lg, g, parseWhen(lg, g.when), i)).join("")}</div>` : "";
     return `<div class="section">Next big event</div>
-      <article class="ev-card next-event">${media}<div class="ev-over"><b>${esc(e.name)}</b><span>${range}</span></div></article>`;
+      <article class="ev-card next-event">${media}<div class="ev-over"><b>${esc(e.name)}</b><span>${range}</span></div></article>${tiles}`;
   }
   // From The Ringer: one headline and link, shown on alternate days (headline and link only, no article text).
   function ringerCard() {
