@@ -229,7 +229,7 @@ nav a.tab:active { opacity:.6; }
 .os-when { font:600 14px Barlow,sans-serif; opacity:.75; margin-top:4px; }
 
 /* Calendar: collapsible league sections, animated as a drawer. */
-.cal-sec { margin-bottom:6px; animation:fadeUp .8s cubic-bezier(.22,.61,.36,1) both; animation-delay:calc(var(--i,0)*100ms); }
+.cal-sec { margin-bottom:18px; animation:fadeUp .8s cubic-bezier(.22,.61,.36,1) both; animation-delay:calc(var(--i,0)*100ms); }
 .cal-h { width:100%; display:flex; align-items:center; gap:10px; min-height:46px; padding:8px 12px; background:var(--lc); border:0; border-radius:12px; font:700 17px Barlow,sans-serif; color:#fff; cursor:pointer; text-align:left; transition:transform .35s cubic-bezier(.22,.61,.36,1); }
 .cal-name { display:flex; align-items:center; gap:8px; flex:1; min-width:0; }
 .cal-count { font:600 13px Barlow,sans-serif; color:rgba(255,255,255,.85); }
