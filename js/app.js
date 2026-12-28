@@ -188,7 +188,6 @@
       .sort((a, b) => strength(b) - strength(a))
       .slice(0, 3);
     return `<div class="section">Water cooler</div>
-      <div class="note">Best records on the field from ${fmtShort(latest)}.</div>
       <div class="tiles-flat wc">${day.map((x, i) => calTile(x.L, x.g, x.p, i)).join("")}</div>`;
   }
   // Next big event: the first one that hasn't ended, with its tile photo (or league panel).
@@ -229,7 +228,7 @@
       <details class="bullet" style="--i:${i}">
         <summary>
           ${digestIcon(b.league)}
-          <div><div class="hl">${esc(b.headline)}</div><div class="sm">${esc(b.summary)}</div></div>
+          <div><div class="hl">${esc(b.headline)}</div></div>
           <span class="chev">▼</span>
         </summary>
         <div class="more">
@@ -239,7 +238,6 @@
       </details>`).join("");
     return `
       <div class="digest-date">${fmtLong(D.date)}</div>
-      <div class="digest-meta">${esc(D.updated)}. Tap a sweep for more.</div>
       <div class="grid">${bullets}</div>
       ${ringerCard()}
       ${waterCooler()}
