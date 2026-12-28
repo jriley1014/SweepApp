@@ -721,6 +721,9 @@
   ptr.id = "ptr"; ptr.setAttribute("aria-hidden", "true");
   ptr.innerHTML = `${BROOM.replace('class="mark"', 'class="ptr-broom"')}<b class="dust d1"></b><b class="dust d2"></b><b class="dust d3"></b>`;
   document.body.appendChild(ptr);
+  // Preview of sweep styles: add ?broom=corner, push, figure8 or hinge to the address. Default is the original sweep.
+  const broomStyle = new URLSearchParams(location.search).get("broom");
+  if (broomStyle) ptr.classList.add("style-" + broomStyle.replace(/[^a-z0-9]/gi, ""));
   // Centered broom. Drag feedback grows it in; a refresh always finishes its full back-and-forth sweep before it hides.
   const SWEEP_MS = 1200;
   let ptrStart = 0;
