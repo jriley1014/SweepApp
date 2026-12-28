@@ -255,9 +255,7 @@ nav a.tab:active { opacity:.6; }
 @keyframes sweep { 0%,100% { transform:translateX(-7px) rotate(-22deg); } 50% { transform:translateX(7px) rotate(16deg); } }
 @keyframes dust { 0% { opacity:0; transform:translate(0,0) scale(.5); } 25% { opacity:.8; } 100% { opacity:0; transform:translate(var(--dx),-12px) scale(1.5); } }
 @media (prefers-reduced-motion: reduce) { #ptr.spinning .ptr-broom, #ptr.spinning .dust { animation:none; } }
-.next-event { border-radius:14px; color:#fff; padding:16px 16px 14px; box-shadow:0 1px 3px rgba(0,0,0,.12); margin-bottom:10px; }
-.next-event b { display:block; font:800 22px/1.1 "Barlow Condensed",sans-serif; }
-.next-event span { display:block; font:700 14px/1.2 Barlow,sans-serif; opacity:.9; margin-top:4px; }
+.next-event { aspect-ratio:16/9; margin-bottom:10px; }
 
 /* Press feedback on tappable controls. */
 .chip, .cal-h, .tbtn, .cbtn, .strip { transition:transform .35s cubic-bezier(.22,.61,.36,1); }

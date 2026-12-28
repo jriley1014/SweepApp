@@ -163,7 +163,7 @@
       ? `<img class="sweep-logo" src="${L.logo}" alt="${esc(L.name)}">`
       : `<span class="sweep-logo broom" aria-hidden="true">${BROOM}</span>`;
   }
-  // Water cooler: the latest day with finished games, postseason first, then the closest finishes.
+  // Water cooler: the latest day with finished games, ranked by how good both teams' records are.
   function waterCooler() {
     const finals = [];
     LEAGUES.forEach(L => {
@@ -176,22 +176,37 @@
     });
     if (!finals.length) return "";
     const latest = finals.reduce((m, x) => (x.p.date > m ? x.p.date : m), "");
-    const margin = x => Math.abs(x.g.awayScore - x.g.homeScore);
+    // Win percentage per team in its league; both teams' percentages make the game's strength.
+    const recs = new Map();
+    const pctOf = (L, abbr) => {
+      if (!recs.has(L.key)) recs.set(L.key, standingsFor(L).rec);
+      const r = recs.get(L.key)[abbr];
+      return r ? (r.w + r.t / 2) / Math.max(1, r.w + r.l + r.t) : 0.5;
+    };
+    const strength = x => pctOf(x.L, x.g.away) + pctOf(x.L, x.g.home);
     const day = finals.filter(x => x.p.date === latest)
-      .sort((a, b) => (b.g.type === "POST") - (a.g.type === "POST") || margin(a) - margin(b))
-      .slice(0, 4);
+      .sort((a, b) => strength(b) - strength(a))
+      .slice(0, 3);
     return `<div class="section">Water cooler</div>
-      <div class="note">Postseason and the closest finishes from ${fmtShort(latest)}.</div>
+      <div class="note">Best records on the field from ${fmtShort(latest)}.</div>
       <div class="tiles-flat">${day.map((x, i) => calTile(x.L, x.g, x.p, i)).join("")}</div>`;
   }
-  // Up next: the first big event that hasn't ended yet.
+  // Next big event: the first one that hasn't ended, with its tile photo (or league panel).
   function upNext() {
     const e = EV.filter(ev => (ev.end || ev.when) >= todayStr()).sort((x, y) => x.when.localeCompare(y.when))[0];
     if (!e) return "";
     const range = e.end && e.end !== e.when ? `${fmtShort(e.when)} – ${fmtShort(e.end)}` : fmtShort(e.when);
+    const lg = LEAGUES.find(L => L.name === e.sport) || LEAGUES.find(L => L.key === String(e.sport).toUpperCase());
     const bg = esc(e.panel || SPORT_BG[String(e.sport).toUpperCase()] || e.color || "#17261d");
-    return `<div class="section">Up next</div>
-      <div class="next-event" style="background:${bg}"><b>${esc(e.name)}</b><span>${range}</span></div>`;
+    const media = e.image && e.fit === "contain"
+      ? `<div class="ev-img ev-logo" style="background:${bg}"><img class="${e.blend ? "blend-" + esc(e.blend) : ""}" style="${e.scale ? `transform:scale(${Number(e.scale)})` : ""}" src="${esc(e.image)}" alt=""></div>`
+      : e.image
+      ? `<img class="ev-img" style="${e.zoom ? `transform:scale(${Number(e.zoom)})` : ""}" src="${esc(e.image)}" alt="">`
+      : lg && lg.logo
+        ? `<div class="ev-img ev-logo" style="background:${bg}"><img src="${esc(lg.logo)}" alt=""></div>`
+        : `<div class="ev-img ev-ph" style="background:${bg}"></div>`;
+    return `<div class="section">Next big event</div>
+      <article class="ev-card next-event">${media}<div class="ev-over"><b>${esc(e.name)}</b><span>${range}</span></div></article>`;
   }
   function screenDigest() {
     const bullets = D.bullets.map((b, i) => `
