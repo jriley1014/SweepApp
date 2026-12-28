@@ -158,6 +158,7 @@ function convert(key, cfg, events, previous) {
       awayScore: status.completed || status.state === "in" ? byside.away.score : null,
       homeScore: status.completed || status.state === "in" ? byside.home.score : null,
       spread: oddsLine && oddsLine.spread != null ? Math.abs(oddsLine.spread) : null,
+      line: oddsLine && oddsLine.details ? oddsLine.details : null,
       status: status.completed ? "final" : status.state === "in" ? "live" : "scheduled",
       liveDetail: status.state === "in" ? (status.shortDetail || "") : undefined
     });

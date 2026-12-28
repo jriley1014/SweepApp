@@ -344,8 +344,7 @@
     // Tapping a game opens a details drawer below it (kept open across re-renders).
     const gid = esc(`${L.key}|${g.id || g.when + g.away + g.home}`);
     const open = openGames.has(gid);
-    const status = done ? "Final" : g.status === "live" ? esc(g.liveDetail || "Live") : `${esc(p.weekday)} ${esc(p.time)} ET`;
-    const line = g.spread != null ? `${g.spread} points` : "No line yet";
+    const line = g.line ? esc(g.line) : "No line yet";
     return `<div class="gi ${open ? "open" : ""}">
       <div class="strip in ${live ? "live" : ""}" style="--i:${i}" role="img" data-gx="${gid}" aria-expanded="${open}" aria-label="${esc(a.name)} ${aScore}, ${esc(h.name)} ${hScore}, ${done ? "final" : esc(p.time)}">
         <div class="half a ${done && !aWin ? "lose" : ""}" style="background:${a.color}">${teamLogo(L, g.away, "")}${showScore ? `<span class="n">${aScore}</span>` : ""}</div>
@@ -355,7 +354,6 @@
       <div class="gdet"><div class="gdet-in">
         <div class="gd-teams">${esc(a.name)} at ${esc(h.name)}</div>
         <div class="gd-row"><span>Line</span><b>${line}</b></div>
-        <div class="gd-row"><span>Status</span><b>${status}</b></div>
       </div></div>
       ${withWhen ? `<div class="when">${esc(a.name)} at ${esc(h.name)}</div>` : ""}</div>`;
   }
