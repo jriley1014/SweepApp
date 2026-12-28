@@ -402,6 +402,8 @@
     const label = `${fmtShort(ds)}${ds === todayStr() ? ` <span class="cal-today-tag">Today</span>` : ""}`;
     return `<div class="cal-day"><div class="cal-dayh"><span class="cal-daylabel">${label}</span><button type="button" class="cal-dayall ${allOpen ? "" : "closed"}" data-calday="${esc(ds)}" aria-label="Open or close all leagues for this day"><i aria-hidden="true">▾</i></button></div>${sections}</div>`;
   }
+  // Big events panel colors by league (used where an event has no photo).
+  const SPORT_BG = { NFL: "#013369", CFB: "#1f5fa8", CBB: "#1f5fa8", MLB: "#002d72", NHL: "#000000", NBA: "#c8102e", GOLF: "#0b6b3a" };
   function screenCalendar() {
     const filters = [["all", "All"], ["mine", "My teams"], ["events", "Big events"]];
     const start = view.calStart || todayStr();
@@ -417,13 +419,14 @@
       const rows = upcoming.map(e => {
         // Own picture if we have one, otherwise the sport's league logo on white, otherwise a colored panel.
         const lg = LEAGUES.find(L => L.name === e.sport) || LEAGUES.find(L => L.key === String(e.sport).toUpperCase());
+        const bg = esc(SPORT_BG[String(e.sport).toUpperCase()] || e.color || "#17261d");
         const media = e.image && e.fit === "contain"
-          ? `<div class="ev-img ev-logo" style="background:${esc(e.bg || "#fff")}"><img src="${esc(e.image)}" alt=""></div>`
+          ? `<div class="ev-img ev-logo" style="background:${bg}"><img src="${esc(e.image)}" alt=""></div>`
           : e.image
           ? `<img class="ev-img" src="${esc(e.image)}" alt="">`
           : lg && lg.logo
-            ? `<div class="ev-img ev-logo"><img src="${esc(lg.logo)}" alt=""></div>`
-            : `<div class="ev-img ev-ph" style="background:${esc(e.color || "#17261d")}"></div>`;
+            ? `<div class="ev-img ev-logo" style="background:${bg}"><img src="${esc(lg.logo)}" alt=""></div>`
+            : `<div class="ev-img ev-ph" style="background:${bg}"></div>`;
         return `<article class="ev-card">
           ${media}
           <div class="ev-over"><b>${esc(e.name)}</b><span>${range(e)}</span></div>
@@ -538,12 +541,6 @@
       <div class="section">Your teams</div>
       <div class="note">Used by the My teams filter on Calendar. Open a league to pick teams.</div>
       ${teamDropdowns()}
-      <div class="section">My leagues</div>
-      ${mine.length ? `<div class="ltile-grid">${mine.map(tile).join("")}</div>` : '<div class="note">Add a league below to see it here.</div>'}
-      <div class="section">Additional leagues</div>
-      ${extra.length ? `<div class="ltile-grid">${extra.map(tile).join("")}</div>` : '<div class="note">All leagues are in My leagues.</div>'}
-      <div class="section">Your teams</div>
-      <div class="note">Used by the My teams filter on Calendar. Open a league to pick teams.</div>
       ${teamDropdowns()}`;
   }
 
