@@ -847,7 +847,7 @@
         delay = 500;
       }
       intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay, fill: "forwards" }).finished.then(() => intro.remove());
-    }, 1400);
+    }, 2000);
   }
   window.addEventListener("load", () => {
     loadLeagueData();
