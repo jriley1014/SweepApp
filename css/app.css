@@ -307,7 +307,7 @@ nav a.tab:active { opacity:.6; }
 .cal-dayall i { transition:transform .75s cubic-bezier(.22,.61,.36,1); transform:rotate(180deg); font-style:normal; font-size:14px; }
 .cal-dayall.closed i { transform:none; }
 @media (prefers-reduced-motion: reduce) { .cal-dayall i { transition:none; } }
-.tiles-flat { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:6px; }
+.tiles-flat { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:6px; }
 .cal-today-tag { background:var(--green); color:#fff; font:800 11px/1 Barlow,sans-serif; letter-spacing:.06em; padding:4px 7px; border-radius:999px; }
 .cal-day:first-of-type .cal-dayh { margin-top:2px; }
 .cal-more { width:100%; margin:14px 0 20px; padding:12px; border:0; border-radius:12px; background:var(--card); font:700 15px Barlow,sans-serif; color:var(--green); cursor:pointer; }
@@ -315,9 +315,9 @@ nav a.tab:active { opacity:.6; }
 .hdr-stamp { font:700 13px/1.2 Barlow,sans-serif; opacity:.9; white-space:nowrap; padding-bottom:4px; }
 
 /* Calendar tiles: three across, team bars with logos (option B) */
-.cal-inner > .tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding-top:8px; }
+.cal-inner > .tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padding-top:8px; }
 .tile { position:relative; border-radius:10px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.12); color:#fff; animation:fadeUp .8s cubic-bezier(.22,.61,.36,1) both; animation-delay:calc(var(--i,0)*60ms); }
-.tb { position:relative; height:44px; overflow:hidden; transition:opacity .3s; }
+.tb { position:relative; height:40px; overflow:hidden; transition:opacity .3s; }
 .tb + .tb { border-top:1px solid rgba(255,255,255,.18); }
 .tb.lose { opacity:.55; }
 .tlogo { position:absolute; left:28%; top:50%; transform:translate(-50%,-50%); width:54px; height:54px; max-width:none; filter:drop-shadow(0 0 1.5px rgba(255,255,255,.9)); }
