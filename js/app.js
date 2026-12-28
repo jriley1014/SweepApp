@@ -256,10 +256,11 @@
       </details>`).join("");
     return `<div class="dgst">
       <div class="digest-date">${fmtLong(D.date)}</div>
-      <div class="grid">${bullets}</div>
-      ${ringerCard()}
-      ${waterCooler()}
-      ${upNext()}</div>`;
+      <div class="dgst-cols">
+        <div class="dgst-main"><div class="grid">${bullets}</div>${ringerCard()}</div>
+        <div class="dgst-side">${waterCooler()}</div>
+      </div>
+      <div class="dgst-event">${upNext()}</div></div>`;
   }
 
   // ---- Scores ----
