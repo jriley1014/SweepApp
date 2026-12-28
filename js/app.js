@@ -547,10 +547,12 @@
   }
   function standingsBlocks(L, compact) {
     const { rec, last, sorted } = standingsFor(L);
+    const codes = (window.SWEEP_CLINCH && window.SWEEP_CLINCH.leagues && window.SWEEP_CLINCH.leagues[L.key]) || {};
+    const tag = c => c === "z" ? '<span class="clinch z">Division</span>' : c === "x" ? '<span class="clinch x">Playoffs</span>' : c === "e" ? '<span class="clinch e">Out</span>' : "";
     const blocks = sorted.map(({ div, rows }) => `
       <div class="div"><h3>${esc(div)}</h3>
         <table class="${compact ? "compact" : ""}">
-        ${rows.map(a => `<tr><td class="name">${teamLogo(L, a)}${esc(team(L, a).name)}</td><td>${rec[a].w}</td><td>${rec[a].l}</td><td>${rec[a].t}</td></tr>`).join("")}
+        ${rows.map(a => `<tr class="${codes[a] === "e" ? "out" : ""}"><td class="name">${teamLogo(L, a)}${esc(team(L, a).name)}${tag(codes[a])}</td><td>${rec[a].w}</td><td>${rec[a].l}</td><td>${rec[a].t}</td></tr>`).join("")}
         </table></div>`).join("");
     return `<div class="note">Based on final games through ${last ? fmtShort(last) : "the latest data"}.</div>${blocks}`;
   }

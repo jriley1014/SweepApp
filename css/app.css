@@ -339,3 +339,10 @@ nav a.tab:active { opacity:.6; }
 .ringer-card { display:block; background:var(--card); border-radius:14px; padding:14px 16px; box-shadow:0 1px 2px rgba(0,0,0,.06); color:inherit; text-decoration:none; margin-bottom:10px; }
 .ringer-card .hl { font:700 16px/1.25 Barlow,sans-serif; }
 .ringer-card .sm { font:600 13px/1.2 Barlow,sans-serif; color:var(--muted); margin-top:6px; }
+
+/* Playoff clinch markers on standings */
+.clinch { display:inline-block; margin-left:6px; font:800 10px/1 Barlow,sans-serif; letter-spacing:.06em; text-transform:uppercase; padding:3px 6px; border-radius:6px; color:#fff; vertical-align:middle; }
+.clinch.z { background:#2fbf5b; }
+.clinch.x { background:#0f7a3a; }
+.clinch.e { background:#6b736e; }
+tr.out td { opacity:.55; }

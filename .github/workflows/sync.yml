@@ -42,6 +42,10 @@ jobs:
         continue-on-error: true
         run: node scripts/ringer.mjs
 
+      - name: Pull playoff clinch codes
+        continue-on-error: true
+        run: node scripts/standings.mjs
+
       - name: Commit changed data
         run: |
           git config user.name "sweep-sync"
