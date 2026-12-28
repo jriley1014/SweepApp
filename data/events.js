@@ -2,7 +2,7 @@
 // when = start date, end = last day (optional). image = preview picture path (optional; a colored card shows until one is added).
 // Dates marked confirmed:false are estimates and still need checking before we rely on them.
 window.SWEEP_EVENTS = [
-  { name: "CFP quarterfinals", fit: "contain", bg: "#000", blend: "screen", panel: "#000000", image: "icons/events/cfp.jpg", sport: "CFB", when: "2026-12-31", end: "2027-01-01", color: "#1d428a", note: "College Football Playoff. Dates to confirm.", confirmed: false },
+  { name: "CFP quarterfinals", fit: "contain", bg: "#000", blend: "screen", panel: "#000000", image: "icons/events/cfp.jpg", sport: "CFB", when: "2026-12-30", end: "2027-01-01", color: "#1d428a", note: "College Football Playoff. Dates to confirm.", confirmed: false },
   { name: "CFP semifinals", fit: "contain", bg: "#000", blend: "screen", panel: "#000000", image: "icons/events/cfp.jpg", sport: "CFB", when: "2027-01-08", end: "2027-01-09", color: "#1d428a", note: "College Football Playoff. Dates to confirm.", confirmed: false },
   { name: "CFP Championship", fit: "contain", bg: "#000", blend: "screen", panel: "#000000", image: "icons/events/cfp.jpg", sport: "CFB", when: "2027-01-19", color: "#1d428a", note: "Championship game. Dates to confirm.", confirmed: false },
   { name: "NFL Playoffs", fit: "contain", bg: "#fff", image: "icons/events/nfl-playoffs.webp", sport: "NFL", when: "2027-01-16", end: "2027-01-17", color: "#013369", note: "Wild Card round. Dates to confirm.", confirmed: false },

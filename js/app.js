@@ -237,12 +237,12 @@
           <div class="when">Source: <a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.source)}</a>${b.dated ? "" : " · date not confirmed"}</div>
         </div>
       </details>`).join("");
-    return `
+    return `<div class="dgst">
       <div class="digest-date">${fmtLong(D.date)}</div>
       <div class="grid">${bullets}</div>
       ${ringerCard()}
       ${waterCooler()}
-      ${upNext()}`;
+      ${upNext()}</div>`;
   }
 
   // ---- Scores ----
@@ -826,10 +826,34 @@
     if (e.target.id === "calpick" && e.target.value) { view.calStart = e.target.value; view.calDays = null; render(); }
   });
   window.addEventListener("hashchange", render);
+  // Launch: a broom uncovers the SWEEP word full screen, then the word moves into the header. Once per browser session.
+  function playIntro() {
+    if (sessionStorage.getItem("sweepIntro") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    sessionStorage.setItem("sweepIntro", "1");
+    const intro = document.createElement("div");
+    intro.id = "intro";
+    intro.setAttribute("aria-hidden", "true");
+    intro.innerHTML = `<div class="intro-word">SWEEP</div><div class="intro-cover"></div><div class="intro-broom">${BROOM.replace('class="mark"', 'class="ptr-broom"')}</div>`;
+    document.body.appendChild(intro);
+    const word = intro.querySelector(".intro-word");
+    const target = document.querySelector("header .brand");
+    setTimeout(() => {
+      let delay = 0;
+      if (target) {
+        const a = word.getBoundingClientRect(), b = target.getBoundingClientRect();
+        const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+        const k = b.width / a.width;
+        word.animate([{ transform: "translate(0,0) scale(1)" }, { transform: `translate(${dx}px,${dy}px) scale(${k})` }], { duration: 800, easing: "cubic-bezier(.22,.61,.36,1)", fill: "forwards" });
+        delay = 500;
+      }
+      intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay, fill: "forwards" }).finished.then(() => intro.remove());
+    }, 1400);
+  }
   window.addEventListener("load", () => {
     loadLeagueData();
     setDefaultWeeks();
     render();
+    playIntro();
     refreshLive().finally(scheduleLive);
   });
 })();
