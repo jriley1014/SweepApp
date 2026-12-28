@@ -47,22 +47,28 @@ if (sports) for (const [key, cfg] of Object.entries(LEAGUES)) {
     const pick = sports.find(s => s.active && s.has_outrights && s.key.startsWith(cfg.prefix) && cfg.want.test(s.key));
     if (!pick) throw new Error("no active championship market listed");
     const data = await getJSON(`/sports/${pick.key}/odds?regions=us,us2&markets=outrights&oddsFormat=american`);
-    const fd = (data.bookmakers || []).find(b => b.key === "fanduel");
-    const market = fd && fd.markets && fd.markets.find(m => m.key === "outrights");
+    // First bookmaker in this fixed order that carries the championship market. Same order every run.
+    const ORDER = ["fanduel", "draftkings", "betmgm", "betrivers", "bovada", "betonlineag"];
+    let fd = null, market = null;
+    for (const key of ORDER) {
+      const b = (data.bookmakers || []).find(x => x.key === key);
+      const m = b && b.markets && b.markets.find(x => x.key === "outrights");
+      if (m) { fd = b; market = m; break; }
+    }
     if (!market) {
       const seen = (data.bookmakers || []).map(b => `${b.key}:${(b.markets || []).map(m => m.key).join("/")}`).join(", ") || "none";
-      throw new Error(`no FanDuel outrights line (bookmakers returned: ${seen})`);
+      throw new Error(`no outrights line from ${ORDER.join(", ")} (bookmakers returned: ${seen})`);
     }
     const outcomes = market.outcomes
       .map(o => ({ name: o.name, price: o.price }))
       .sort((a, b) => impliedProb(b.price) - impliedProb(a.price))  // most likely first
       .slice(0, 10);
-    leagues[key] = { title: pick.title, updated: fd.last_update || null, outcomes };
-    console.log(`Odds ${key}: ${outcomes.length} teams from ${pick.key}`);
+    leagues[key] = { title: pick.title, bookmaker: fd.title || fd.key, updated: fd.last_update || null, outcomes };
+    console.log(`Odds ${key}: ${outcomes.length} teams from ${pick.key} via ${fd.key}`);
   } catch (err) {
     console.warn(`Odds ${key} skipped: ${err.message}`);
   }
 }
 
-const body = `// Written by scripts/odds.mjs. FanDuel championship odds, top 10 per league.\nwindow.SWEEP_ODDS = ${JSON.stringify({ updated: new Date().toISOString().slice(0, 16) + "Z", leagues }, null, 2)};\n`;
+const body = `// Written by scripts/odds.mjs. Championship odds, top 10 per league (first available bookmaker in a fixed order).\nwindow.SWEEP_ODDS = ${JSON.stringify({ updated: new Date().toISOString().slice(0, 16) + "Z", leagues }, null, 2)};\n`;
 await writeFile(OUT, body);

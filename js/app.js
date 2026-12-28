@@ -557,7 +557,7 @@
     const top = Math.max(...o.outcomes.map(x => prob(x.price)));
     const price = p => (p > 0 ? "+" : "") + p;
     return `<div class="odds">
-      <p class="odds-note">${esc(o.title || "Championship")} odds at FanDuel. Updated ${esc(o.updated ? fmtLong(o.updated.slice(0, 10)) : (window.SWEEP_ODDS.updated || ""))}. Odds change, so check FanDuel before you bet.</p>
+      <p class="odds-note">${esc(o.title || "Championship")} odds at ${esc(o.bookmaker || "FanDuel")}. Updated ${esc(o.updated ? fmtLong(o.updated.slice(0, 10)) : (window.SWEEP_ODDS.updated || ""))}. Odds change, so check FanDuel before you bet.</p>
       ${o.outcomes.map((x, i) => `<div class="odds-row">
         <span class="odds-rank">${i + 1}</span>
         <span class="odds-name">${esc(x.name)}</span>
