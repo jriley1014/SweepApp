@@ -148,10 +148,13 @@ function convert(key, cfg, events, previous) {
     const status = (ev.status && ev.status.type) || {};
     const oddsLine = (comp.odds || [])[0];
     const season = (ev.season || {});
+    // Playoff games are tagged from ESPN's event notes (e.g. "CFP Quarterfinal ..."), so the CFP event can show only those.
+    const noteText = [ev.name || "", ...((comp.notes || ev.notes || []).map(n => n.headline || ""))].join(" ");
     games.push({
       id: String(ev.id),
       week: (ev.week && ev.week.number) || null,
       type: season.type === 3 ? "POST" : "REG",
+      playoff: /playoff|\bCFP\b/i.test(noteText) || undefined,
       when: whenLabel(ev.date),
       away: byside.away.abbr,
       home: byside.home.abbr,
