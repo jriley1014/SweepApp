@@ -242,16 +242,17 @@ nav a.tab:active { opacity:.6; }
 @media (prefers-reduced-motion: reduce) { .cal-body, .cal-h i { transition:none; } }
 
 /* Pull to refresh indicator. */
-#ptr { position:fixed; top:0; left:50%; margin-left:-18px; width:36px; height:36px; border-radius:50%; background:var(--card); box-shadow:0 2px 6px rgba(0,0,0,.2); display:grid; place-items:center; z-index:20; opacity:0; pointer-events:none; transform:translate(-50%,-44px); }
-#ptr .ptr-broom { width:20px; height:20px; color:var(--green); transform-origin:50% 40%; }
-#ptr .dust { position:absolute; left:50%; top:24px; width:4px; height:4px; border-radius:50%; background:#c9cfca; opacity:0; }
-#ptr .d1 { margin-left:-14px; --dx:-10px; }
-#ptr .d2 { margin-left:2px; --dx:4px; }
-#ptr .d3 { margin-left:12px; --dx:12px; }
-#ptr.spinning .ptr-broom { animation:sweep .9s ease-in-out infinite; }
-#ptr.spinning .dust { animation:dust .9s ease-out infinite; }
-#ptr.spinning .d2 { animation-delay:.3s; }
-#ptr.spinning .d3 { animation-delay:.6s; }
+#ptr { position:fixed; top:50%; left:50%; width:128px; height:128px; border-radius:50%; background:var(--card); box-shadow:0 6px 24px rgba(0,0,0,.25); display:grid; place-items:center; z-index:20; opacity:0; pointer-events:none; transform:translate(-50%,-50%) scale(.6); }
+#ptr .ptr-broom { width:64px; height:64px; color:var(--green); transform-origin:50% 40%; }
+#ptr .dust { position:absolute; left:50%; top:100px; width:6px; height:6px; border-radius:50%; background:#c9cfca; opacity:0; }
+#ptr .d1 { margin-left:-36px; --dx:-18px; }
+#ptr .d2 { margin-left:0; --dx:6px; }
+#ptr .d3 { margin-left:36px; --dx:18px; }
+#ptr.spinning .ptr-broom { animation:sweepBig 1.2s ease-in-out infinite; }
+#ptr.spinning .dust { animation:dust 1.2s ease-out infinite; }
+#ptr.spinning .d2 { animation-delay:.4s; }
+#ptr.spinning .d3 { animation-delay:.8s; }
+@keyframes sweepBig { 0%,100% { transform:translateX(-16px) rotate(-22deg); } 50% { transform:translateX(16px) rotate(16deg); } }
 @keyframes sweep { 0%,100% { transform:translateX(-7px) rotate(-22deg); } 50% { transform:translateX(7px) rotate(16deg); } }
 @keyframes dust { 0% { opacity:0; transform:translate(0,0) scale(.5); } 25% { opacity:.8; } 100% { opacity:0; transform:translate(var(--dx),-12px) scale(1.5); } }
 @media (prefers-reduced-motion: reduce) { #ptr.spinning .ptr-broom, #ptr.spinning .dust { animation:none; } }

@@ -721,10 +721,19 @@
   ptr.id = "ptr"; ptr.setAttribute("aria-hidden", "true");
   ptr.innerHTML = `${BROOM.replace('class="mark"', 'class="ptr-broom"')}<b class="dust d1"></b><b class="dust d2"></b><b class="dust d3"></b>`;
   document.body.appendChild(ptr);
+  // Centered broom. Drag feedback grows it in; a refresh always finishes its full back-and-forth sweep before it hides.
+  const SWEEP_MS = 1200;
+  let ptrStart = 0;
   function setPtr(d, spin) {
-    ptr.style.transform = `translate(-50%, ${d - 44}px)`;
-    ptr.style.opacity = Math.min(d / 60, 1);
+    const k = Math.min(d / 60, 1);
+    ptr.style.opacity = k;
+    ptr.style.transform = `translate(-50%, -50%) scale(${0.6 + 0.4 * k})`;
     ptr.classList.toggle("spinning", !!spin);
+  }
+  function endSweep() {
+    const t = Date.now() - ptrStart;
+    const wait = Math.max(1, Math.ceil(t / SWEEP_MS)) * SWEEP_MS - t;
+    setTimeout(() => setPtr(0), wait);
   }
   let ptrY = null, ptrDist = 0, ptrBusy = false;
   document.addEventListener("touchstart", e => {
@@ -743,8 +752,8 @@
     const go = ptrDist >= 60;
     ptrY = null;
     if (!go) { setPtr(0); return; }
-    ptrBusy = true; setPtr(60, true);
-    refreshData().finally(() => { ptrBusy = false; setPtr(0); });
+    ptrBusy = true; ptrStart = Date.now(); setPtr(60, true);
+    refreshData().finally(() => { ptrBusy = false; endSweep(); });
   });
 
   // ---- Live scores: ask ESPN directly while games are on, so scores don't wait for the sync job ----
