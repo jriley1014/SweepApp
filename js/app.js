@@ -421,7 +421,7 @@
         const lg = LEAGUES.find(L => L.name === e.sport) || LEAGUES.find(L => L.key === String(e.sport).toUpperCase());
         const bg = esc(SPORT_BG[String(e.sport).toUpperCase()] || e.color || "#17261d");
         const media = e.image && e.fit === "contain"
-          ? `<div class="ev-img ev-logo" style="background:${bg}"><img src="${esc(e.image)}" alt=""></div>`
+          ? `<div class="ev-img ev-logo" style="background:${bg}"><img class="${e.blend ? "blend-" + esc(e.blend) : ""}" src="${esc(e.image)}" alt=""></div>`
           : e.image
           ? `<img class="ev-img" src="${esc(e.image)}" alt="">`
           : lg && lg.logo

@@ -284,11 +284,13 @@ nav a.tab:active { opacity:.6; }
 .ev-card { position:relative; border-radius:14px; overflow:hidden; aspect-ratio:4/3; background:var(--card); box-shadow:0 1px 2px rgba(0,0,0,.06); }
 .ev-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
 .ev-ph { background:#17261d; }
-.ev-logo { display:flex; align-items:center; justify-content:center; padding:10px 10px 44px; background:#fff; }
+.ev-logo { display:flex; align-items:center; justify-content:center; padding:12px 12px 60px; background:#fff; }
 .ev-logo img { display:block; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; }
-.ev-over { position:absolute; left:8px; right:8px; bottom:8px; background:rgba(12,18,15,.42); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-radius:10px; padding:6px 9px; color:#fff; }
-.ev-over b { display:block; font:700 14px/1.15 Barlow,sans-serif; }
-.ev-over span { display:block; font:700 13px/1.2 "Barlow Condensed",sans-serif; letter-spacing:.02em; opacity:.92; margin-top:2px; }
+.ev-logo img.blend-screen { mix-blend-mode:screen; }
+.ev-logo img.blend-multiply { mix-blend-mode:multiply; }
+.ev-over { position:absolute; left:6px; right:6px; bottom:6px; background:rgba(12,18,15,.42); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-radius:10px; padding:5px 8px; color:#fff; }
+.ev-over b { display:block; font:700 13px/1.15 Barlow,sans-serif; }
+.ev-over span { display:block; font:700 12px/1.2 "Barlow Condensed",sans-serif; letter-spacing:.02em; opacity:.92; margin-top:1px; }
 
 /* Calendar: filters across the top, a date picker beside them, and a continuous list of days. */
 .cal-top { display:flex; gap:6px; align-items:center; margin-bottom:10px; }
