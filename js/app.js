@@ -345,7 +345,7 @@
     const modes = `<div class="seg" role="group" aria-label="View">
       <button class="${view.mode === "scores" ? "on" : ""}" data-mode="scores">Scores</button>
       <button class="${view.mode === "standings" ? "on" : ""}" data-mode="standings">Standings</button>${oddsFor(L) ? `<button class="${view.mode === "odds" ? "on" : ""}" data-mode="odds">Odds</button>` : ""}</div>`;
-    if (view.mode === "standings") return `${picker}${modes}${standingsBlocks(L, true)}`;
+    if (view.mode === "standings") return `${picker}${modes}<div class="stand">${standingsBlocks(L, true)}</div>`;
     if (view.mode === "odds" && oddsFor(L)) return `${picker}${modes}${oddsBlock(L)}`;
 
     const today = todayStr();
