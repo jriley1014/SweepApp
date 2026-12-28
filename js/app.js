@@ -266,7 +266,7 @@
   const ALL = { key: "ALL", name: "All", color: "#17261d", logo: null, hasData: true };
   function leagueTiles(current, onlyShown) {
     const allTile = `<div class="cg">${leagueTile(ALL, current)}</div>`;
-    const shown = LEAGUES.filter(L => !onlyShown || leagueShown(L.key));
+    const shown = LEAGUES.filter(L => (!onlyShown || leagueShown(L.key)) && !(current === "ALL" && !inSeason(L)));
     const pro = shown.filter(L => PRO.includes(L.key)), more = shown.filter(L => !PRO.includes(L.key));
     const group = (label, list) => list.length ? `<div class="cg"><span class="cgl">${label}</span>${list.map(L => leagueTile(L, current)).join("")}</div>` : "";
     return allTile + group("Pro", pro) + (pro.length && more.length ? '<span class="csep"></span>' : "") + group("College & more", more);
@@ -585,6 +585,11 @@
         ${teamLogo(L, a, "")}${esc(team(L, a).name)}
       </button>`;
   }
+  const tdOpen = new Set();  // team drawers the viewer opened, kept across redraws
+  document.addEventListener("toggle", e => {
+    if (!e.target.matches || !e.target.matches("details.tdrop")) return;
+    e.target.open ? tdOpen.add(e.target.dataset.lk) : tdOpen.delete(e.target.dataset.lk);
+  }, true);
   function teamDropdowns() {
     let leagueIdx = 0;
     const parts = LEAGUES.filter(L => L.hasData).map(L => {
@@ -592,7 +597,7 @@
       const teams = Object.keys(L.data.teams).filter(a => (!L.college || L.data.teams[a].d1 === true) && (!cbbLimited(L) || isPower(L, a)));
       teams.sort((x, y) => team(L, x).name.localeCompare(team(L, y).name));
       const saved = teams.filter(a => followed(L.key, a)).length;
-      return `<details class="tdrop" style="--lc:${L.color};--i:${leagueIdx++}">
+      return `<details class="tdrop" data-lk="${L.key}" ${tdOpen.has(L.key) ? "open" : ""} style="--lc:${L.color};--i:${leagueIdx++}">
         <summary>${L.name}<small>${saved ? saved + " followed · " : ""}${teams.length} teams</small></summary>
         <div class="tlist">${teams.map(a => teamButton(L, a)).join("")}</div>
       </details>`;

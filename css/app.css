@@ -376,3 +376,17 @@ tr.out td { opacity:.55; }
   .stand table.compact td { padding:8px 10px; font-size:15px; }
   .stand table.compact td.name img { width:32px; height:32px; }
 }
+
+/* Desktop tuning: calendar filters, calendar tiles, Settings sizes. */
+@media (min-width:900px) {
+  .cal-filters { flex:0 1 460px; }
+  .cal-inner > .tiles, .cal-day > .tiles { grid-template-columns:repeat(8,minmax(0,1fr)); }
+  .ltile-grid { grid-template-columns:repeat(8,minmax(0,1fr)); max-width:980px; gap:10px; }
+  .ltile { height:64px; }
+  .ltile-art { height:34px; }
+  .ltile-art .lgt-txt { width:34px; height:34px; font-size:10px; }
+  .ltile-name { font-size:11px; }
+  .tdrop { max-width:980px; }
+  .tdrop > summary { font-size:15px; padding:10px 14px; }
+  .tlist { grid-template-columns:repeat(8,1fr); }
+}
