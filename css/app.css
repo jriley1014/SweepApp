@@ -379,6 +379,7 @@ tr.out td { opacity:.55; }
   .dgst-main .grid { display:block; }
   .dgst-main .bullet { margin-bottom:12px; }
   .dgst-side .tiles-flat.wc { grid-template-columns:minmax(0,1fr); gap:12px; margin-bottom:0; }
+  .dgst-side { margin-top:0; }
   .dgst-event { display:grid; grid-template-columns:minmax(0,420px) minmax(0,1fr); gap:24px; align-items:start; margin-top:30px; }
   .dgst-event > .section { grid-column:1 / -1; }
   .dgst-event .next-event { width:100%; aspect-ratio:16/10; margin-bottom:0; }
@@ -416,6 +417,10 @@ tr.out td { opacity:.55; }
 /* Sweeps page: space between sections. */
 .dgst .section { margin-top:26px; }
 .dgst .section:first-child, .dgst > .digest-date + .grid { margin-top:0; }
+/* Breathing room between Sweeps sections (phone). Desktop resets these in its own block. */
+.dgst-side { margin-top:30px; }
+.dgst-side .tiles-flat { margin-bottom:0; }
+.dgst-event { margin-top:34px; }
 
 #intro { position:fixed; inset:0; z-index:200; background:#0b1510; overflow:hidden; display:flex; align-items:center; justify-content:center; }
 /* Launch: a green header bar wipes in like a squeegee, with the broom leading. SWEEP sits on it. */
