@@ -417,13 +417,9 @@ tr.out td { opacity:.55; }
 .dgst .section { margin-top:26px; }
 .dgst .section:first-child, .dgst > .digest-date + .grid { margin-top:0; }
 
-/* Launch: SWEEP word under dust, a broom sweeps the dust away, then the word moves into the header. */
 #intro { position:fixed; inset:0; z-index:200; background:#0b1510; overflow:hidden; display:flex; align-items:center; justify-content:center; }
-.intro-wrap { position:relative; }
-.intro-word { position:relative; display:block; font:400 clamp(56px,16vw,112px)/0.85 "Archivo Black",sans-serif; letter-spacing:-0.02em; color:#fff; white-space:nowrap; }
-/* Dust puffs sit only over the word. The broom clears them as it passes, moving left to right. */
-.intro-dust { position:absolute; top:-30%; bottom:-30%; left:-16%; right:-16%; pointer-events:none; filter:blur(3px); background:radial-gradient(circle 62px at 8% 52%, rgba(222,230,220,.95), rgba(222,230,220,0)), radial-gradient(circle 70px at 24% 40%, rgba(214,222,212,.92), rgba(214,222,212,0)), radial-gradient(circle 66px at 40% 60%, rgba(208,216,206,.9), rgba(208,216,206,0)), radial-gradient(circle 74px at 58% 44%, rgba(200,208,198,.9), rgba(200,208,198,0)), radial-gradient(circle 64px at 76% 58%, rgba(196,204,194,.88), rgba(196,204,194,0)), radial-gradient(circle 60px at 92% 42%, rgba(190,198,188,.85), rgba(190,198,188,0)); animation:dustClear 2s linear forwards; }
-.intro-broom { position:absolute; top:40%; left:0; width:120px; height:120px; color:#1f9d55; transform-origin:50% 8%; animation:introSweep 2s linear forwards; }
+/* Launch: a green header bar wipes in like a squeegee, with the broom leading. SWEEP sits on it. */
+.intro-bar { position:fixed; left:0; right:0; transform-origin:left center; transform:scaleX(0); }
+.intro-word { position:fixed; margin:0; color:#fff; white-space:nowrap; opacity:0; }
+.intro-broom { position:fixed; left:0; width:120px; height:120px; color:#1f9d55; }
 .intro-broom .ptr-broom { width:100%; height:100%; }
-@keyframes dustClear { 0%,20% { transform:translateX(0); } 35% { transform:translateX(95%); } 100% { transform:translateX(95%); } }
-@keyframes introSweep { 0% { transform:translateX(-12vw) rotate(-24deg); } 50% { transform:translateX(100vw) rotate(24deg); } 100% { transform:translateX(-12vw) rotate(-24deg); } }

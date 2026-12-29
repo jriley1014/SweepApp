@@ -854,26 +854,29 @@
   });
   window.addEventListener("hashchange", render);
   // Launch: a broom uncovers the SWEEP word full screen, then the word moves into the header. Once per browser session.
+  // Launch: the header's green bar wipes in from the left like a squeegee, the broom leads the wipe,
+  // and SWEEP appears on the bar where the header title sits. Then the overlay fades to the real header.
   function playIntro() {
     if (sessionStorage.getItem("sweepIntro") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const header = document.querySelector("header"), target = document.querySelector("header .brand");
+    if (!header || !target) return;
     sessionStorage.setItem("sweepIntro", "1");
+    const hr = header.getBoundingClientRect(), br = target.getBoundingClientRect(), cs = getComputedStyle(target), hs = getComputedStyle(header);
     const intro = document.createElement("div");
     intro.id = "intro";
     intro.setAttribute("aria-hidden", "true");
-    intro.innerHTML = `<div class="intro-wrap"><div class="intro-word">SWEEP</div><div class="intro-dust"></div></div><div class="intro-broom">${BROOM.replace('class="mark"', 'class="ptr-broom"')}</div>`;
+    intro.innerHTML = `<div class="intro-bar"></div><div class="intro-word">SWEEP</div><div class="intro-broom">${BROOM.replace('class="mark"', 'class="ptr-broom"')}</div>`;
     document.body.appendChild(intro);
-    const word = intro.querySelector(".intro-word");
-    const target = document.querySelector("header .brand");
+    const bar = intro.querySelector(".intro-bar"), word = intro.querySelector(".intro-word"), broom = intro.querySelector(".intro-broom");
+    Object.assign(bar.style, { top: hr.top + "px", height: hr.height + "px", background: hs.backgroundImage, backgroundColor: hs.backgroundColor });
+    Object.assign(word.style, { left: br.left + "px", top: br.top + "px", fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight, letterSpacing: cs.letterSpacing, lineHeight: cs.lineHeight });
+    broom.style.top = (hr.top + hr.height / 2 - 60) + "px";
+    const dur = 1200, ease = "ease-in-out";
+    bar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: dur, easing: ease, fill: "forwards" });
+    broom.animate([{ transform: "translateX(-60px)" }, { transform: "translateX(calc(100vw - 60px))" }], { duration: dur, easing: ease, fill: "forwards" });
+    word.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: dur - 200, fill: "both" });
     setTimeout(() => {
-      let delay = 0;
-      if (target) {
-        const a = word.getBoundingClientRect(), b = target.getBoundingClientRect();
-        const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
-        const k = b.width / a.width;
-        word.animate([{ transform: "translate(0,0) scale(1)" }, { transform: `translate(${dx}px,${dy}px) scale(${k})` }], { duration: 800, easing: "cubic-bezier(.22,.61,.36,1)", fill: "forwards" });
-        delay = 500;
-      }
-      intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay, fill: "forwards" }).finished.then(() => intro.remove());
+      intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" }).finished.then(() => intro.remove());
     }, 2000);
   }
   window.addEventListener("load", () => {
