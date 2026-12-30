@@ -39,10 +39,11 @@
       const p = JSON.parse(localStorage.getItem(PREFS_KEY));
       if (p && typeof p === "object") {
         const teams = (Array.isArray(p.teams) ? p.teams : []).map(t => (t.includes(":") ? t : "NFL:" + t));
-        return { teams, hidden: Array.isArray(p.hidden) ? p.hidden : [], order: Array.isArray(p.order) ? p.order : [] };
+        const start = ["digest", "scores", "calendar"].includes(p.start) ? p.start : "digest";
+        return { teams, hidden: Array.isArray(p.hidden) ? p.hidden : [], order: Array.isArray(p.order) ? p.order : [], start };
       }
     } catch (e) { /* unavailable or corrupt */ }
-    return { teams: [], hidden: [], order: [] };
+    return { teams: [], hidden: [], order: [], start: "digest" };
   }
   function savePrefs() {
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) { /* ignore */ }
@@ -140,8 +141,8 @@
   // ---- Routing (plain names only) ----
   const ROUTES = ["digest", "scores", "calendar", "customize"];
   function route() {
-    const h = (location.hash || "#digest").slice(1).toLowerCase();
-    return ROUTES.includes(h) ? h : "digest";
+    const h = (location.hash || "#" + prefs.start).slice(1).toLowerCase();
+    return ROUTES.includes(h) ? h : prefs.start;
   }
 
   // ---- Header and nav ----
@@ -672,6 +673,10 @@
       ${mine.length ? `<div class="ltile-grid">${mine.map((L, i) => tile(L, { first: i === 0, last: i === mine.length - 1 })).join("")}</div>` : '<div class="note">Add a league below to see it here.</div>'}
       <div class="section">Additional leagues</div>
       ${extra.length ? `<div class="ltile-grid">${extra.map(tile).join("")}</div>` : '<div class="note">All leagues are in My leagues.</div>'}
+      <div class="section">Opens first</div>
+      <div class="seg" role="group" aria-label="Tab to open first">
+        ${[["digest", "Sweeps"], ["scores", "Scores"], ["calendar", "Calendar"]].map(([k, n]) => `<button type="button" class="${prefs.start === k ? "on" : ""}" data-start="${k}">${n}</button>`).join("")}
+      </div>
       <div class="section">Your teams</div>
       <div class="note">Used by the My teams filter on Calendar. Open a league to pick teams.</div>
       ${teamDropdowns()}`;
@@ -697,6 +702,8 @@
   // ---- Events (delegated) ----
   document.addEventListener("click", e => {
     if (e.target.closest("#lgbtn")) { leaguesOpen = !leaguesOpen; render(); return; }
+    const st = e.target.closest("[data-start]");
+    if (st) { prefs.start = st.dataset.start; savePrefs(); render(); return; }
     const t = e.target.closest("[data-team],[data-hide],[data-move],[data-league],[data-week],[data-filter],[data-cal],[data-calday],[data-gx],[data-today],[data-more],[data-mode]");
     if (!t) return;
     if (t.dataset.gx) {
