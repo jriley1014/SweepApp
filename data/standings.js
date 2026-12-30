@@ -1,6 +1,6 @@
 // Written by scripts/standings.mjs. Clinch codes only.
 window.SWEEP_CLINCH = {
-  "updated": "2026-12-30T14:22Z",
+  "updated": "2026-12-30T15:15Z",
   "leagues": {
     "NFL": {
       "BUF": "z",
