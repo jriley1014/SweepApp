@@ -733,7 +733,19 @@
     // Keep the chosen week visible in a long, sideways-scrolling week row.
     const on = el.querySelector(".week-row .on");
     if (on && on.parentNode) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.clientWidth / 2 + on.offsetWidth / 2;
+    updateScrollHint();
   }
+  // A soft fade above the tab bar while there is more to scroll down to.
+  function updateScrollHint() {
+    const v = $("view");
+    if (!v) return;
+    document.body.classList.toggle("more", v.scrollHeight - v.scrollTop - v.clientHeight > 12);
+  }
+  window.addEventListener("load", () => {
+    $("view").addEventListener("scroll", updateScrollHint, { passive: true });
+    window.addEventListener("resize", updateScrollHint);
+    updateScrollHint();
+  });
 
   // ---- Events (delegated) ----
   document.addEventListener("click", e => {

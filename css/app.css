@@ -459,3 +459,5 @@ tr.out td { opacity:.55; }
 .freq-name img { height:36px; width:auto; max-width:150px; object-fit:contain; margin-left:10px; }
 .freq-name { padding-left:4px; }
 .sub { font:700 12px/1 Barlow,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:6px 2px 8px; }
+#scrollHint { position:absolute; left:0; right:0; bottom:72px; height:56px; z-index:9; pointer-events:none; opacity:0; transition:opacity .25s; background:linear-gradient(to bottom, transparent, color-mix(in srgb, var(--ink) 16%, transparent)); }
+body.more #scrollHint { opacity:1; }
