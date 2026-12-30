@@ -780,12 +780,14 @@
   function updateScrollHint() {
     const v = $("view");
     if (!v) return;
+    // Wait for the launch animation to finish before showing the fade.
+    if (document.getElementById("intro")) { setTimeout(updateScrollHint, 300); return; }
     document.body.classList.toggle("more", v.scrollHeight - v.scrollTop - v.clientHeight > 12);
   }
   window.addEventListener("load", () => {
     $("view").addEventListener("scroll", updateScrollHint, { passive: true });
     window.addEventListener("resize", updateScrollHint);
-    updateScrollHint();
+    setTimeout(updateScrollHint, 1800);
   });
 
   // ---- Events (delegated) ----
