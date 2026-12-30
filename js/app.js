@@ -753,10 +753,10 @@
       </div>` : '<div class="note">Add a league to My leagues to set how often it shows.</div>'}`;
     const teamsBody = `<div class="note">Used by the My teams filter on Calendar. Open a league to pick teams.</div>${teamDropdowns()}`;
     const infoBtn = `<button type="button" class="info-btn" data-freq-info="1" aria-expanded="${view.freqInfo}" aria-label="What the sweep frequency levels mean">i</button>`;
-    return `${tray("leagues", "My leagues", leaguesBody)}
-      ${tray("start", "Opens first", startBody)}
-      ${tray("freq", "Sweep frequency", freqBody, view.trays.freq ? infoBtn : "")}
-      ${tray("teams", "My teams", teamsBody)}`;
+    return `${tray("leagues", "My Leagues", leaguesBody)}
+      ${tray("teams", "My Teams", teamsBody)}
+      ${tray("freq", "Sweep Frequency", freqBody, view.trays.freq ? infoBtn : "")}
+      ${tray("start", "Opens First", startBody)}`;
   }
 
   // ---- Render ----
