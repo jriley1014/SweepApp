@@ -449,9 +449,13 @@ tr.out td { opacity:.55; }
 .section .link-btn { order:2; margin-left:0; }
 .section::after { order:1; }
 .link-btn { border:0; background:none; color:var(--green); font:700 13px Barlow,sans-serif; cursor:pointer; padding:0 0 0 10px; text-transform:none; letter-spacing:0; }
-.tray-h { display:flex; align-items:center; gap:10px; margin:14px 2px 8px; }
-.tray-h::after { content:""; flex:1; height:1px; background:#cfd2ca; order:5; }
-.tray-t { border:0; background:none; padding:0; cursor:pointer; font:700 13px/1 Barlow,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:8px; }
-.tray-t i { font-style:normal; font-size:11px; }
+.tray-h { display:flex; align-items:center; gap:12px; margin:12px 0 10px; padding:14px 18px; border-radius:12px; background:linear-gradient(90deg,#0f3d22,#2fbf5b); color:#fff; cursor:pointer; user-select:none; }
+.tray-t { flex:1; font:800 26px/1.1 "Barlow Condensed",sans-serif; text-transform:none; letter-spacing:0; }
+.tray-arrow { font-style:normal; font-size:14px; }
+.tray-h .info-btn { border-color:#fff; color:#fff; }
 .tray-b { margin:0 0 12px; }
+.freq-head { display:grid; grid-template-columns:minmax(120px,1fr) repeat(3,minmax(64px,92px)); gap:8px; font:700 12px Barlow,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); padding:8px 0 4px; }
+.freq-head span:not(:first-child) { text-align:center; }
+.freq-name img { height:36px; width:auto; max-width:150px; object-fit:contain; margin-left:10px; }
+.freq-name { padding-left:4px; }
 .sub { font:700 12px/1 Barlow,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:6px 2px 8px; }

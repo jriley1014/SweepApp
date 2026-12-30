@@ -690,7 +690,7 @@
     const tray = (k, title, body, extra = "") => {
       const open = !!view.trays[k];
       return `<div class="tray ${open ? "open" : ""}">
-        <div class="tray-h"><button type="button" class="tray-t" data-tray="${k}" aria-expanded="${open}">${title}<i aria-hidden="true">${open ? "&#9652;" : "&#9662;"}</i></button>${extra}</div>
+        <div class="tray-h" data-tray="${k}" role="button" tabindex="0" aria-expanded="${open}"><span class="tray-t">${title}</span>${extra}<i class="tray-arrow" aria-hidden="true">${open ? "&#9652;" : "&#9662;"}</i></div>
         ${open ? `<div class="tray-b">${body}</div>` : ""}
       </div>`;
     };
@@ -704,6 +704,7 @@
       </div>`;
     const freqBody = `${view.freqInfo ? `<div class="freq-explain">${FREQ_INFO.map(([k, n, d]) => `<p><b>${n}</b> ${d}</p>`).join("")}</div>` : ""}
       ${leagues().some(L => leagueShown(L.key)) ? `<div class="freq">
+        <div class="freq-head"><span></span>${FREQS.map(f => `<span>${FREQ_NAMES[f]}</span>`).join("")}</div>
         ${leagues().filter(L => leagueShown(L.key)).map(L => `<div class="freq-row">
           <span class="freq-name">${L.logo ? `<img src="${L.logo}" alt="${L.name}">` : L.name}</span>
           ${FREQS.map(f => `<button type="button" class="freq-opt ${freqFor(L.key) === f ? "on" : ""}" data-freq-league="${L.key}" data-freq="${f}" aria-pressed="${freqFor(L.key) === f}" aria-label="${L.name}: ${FREQ_NAMES[f]}" title="${FREQ_NAMES[f]}">${Array(FREQ_BROOMS[f]).fill(BROOM).join("")}</button>`).join("")}
@@ -743,10 +744,10 @@
     if (dy) { view.day = dy.dataset.day; render(); return; }
     const st = e.target.closest("[data-start]");
     if (st) { prefs.start = st.dataset.start; savePrefs(); render(); return; }
-    const tr = e.target.closest("[data-tray]");
-    if (tr) { view.trays[tr.dataset.tray] = !view.trays[tr.dataset.tray]; render(); return; }
     const fi = e.target.closest("[data-freq-info]");
     if (fi) { view.freqInfo = !view.freqInfo; render(); return; }
+    const tr = e.target.closest("[data-tray]");
+    if (tr) { view.trays[tr.dataset.tray] = !view.trays[tr.dataset.tray]; render(); return; }
     const fq = e.target.closest("[data-freq]");
     if (fq) { prefs.freq[fq.dataset.freqLeague] = fq.dataset.freq; savePrefs(); render(); return; }
     const t = e.target.closest("[data-team],[data-hide],[data-move],[data-league],[data-week],[data-filter],[data-cal],[data-calday],[data-gx],[data-today],[data-more],[data-mode]");
