@@ -220,7 +220,7 @@
     const ranked = finals.filter(x => x.p.date === latest).sort((a, b) => strength(b) - strength(a));
     const mine = ranked.filter(x => followed(x.L.key, x.g.away) || followed(x.L.key, x.g.home));
     const day = mine.concat(ranked.filter(x => !mine.includes(x))).slice(0, Math.max(6, mine.length));
-    return `<div class="section">Water cooler <button type="button" class="link-btn" data-go-yesterday="1">Yesterday's scores &rarr;</button></div>
+    return `<div class="section">Water cooler <button type="button" class="link-btn" data-go-yesterday="1" aria-label="See yesterday's scores">Yesterday &rarr;</button></div>
       <div class="tiles-flat wc">${day.map((x, i) => calTile(x.L, x.g, x.p, i)).join("")}</div>`;
   }
   // Next big event: the first one that hasn't ended, with its tile photo (or league panel).
