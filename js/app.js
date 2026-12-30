@@ -192,7 +192,7 @@
   const BROOM = `<svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><line x1="37" y1="5" x2="25" y2="27" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M20 27 L30 27 L41 44 L9 44 Z" fill="currentColor"/><path d="M16 33 L14 43 M21 33 L20 43 M26 33 L27 43 M31 33 L34 43" stroke="#0b2a1a" stroke-width="1.3" stroke-linecap="round"/></svg>`;
 
   // ---- Routing (plain names only) ----
-  const ROUTES = ["digest", "scores", "calendar", "customize"];
+  const ROUTES = ["digest", "scores", "calendar", "customize", "bracket"];
   function route() {
     const h = (location.hash || "#" + prefs.start).slice(1).toLowerCase();
     return ROUTES.includes(h) ? h : prefs.start;
@@ -285,7 +285,36 @@
     const n = games.length, cols = n <= 2 ? 1 : n === 4 ? 2 : 3;
     const tiles = games.length ? `<div class="tiles-flat wc" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${games.map((g, i) => calTile(lg, g, parseWhen(lg, g.when), i, true)).join("")}</div>` : "";
     return `<div class="section">Next Big Event</div>
-      <article class="ev-card next-event">${media}<div class="ev-over"><b>${esc(e.name)}</b><span>${range}</span></div></article>${tiles}`;
+      <article class="ev-card next-event">${media}<div class="ev-over"><b>${esc(e.name)}</b><span>${range}</span></div>${isCFP ? '<a class="bracket-btn" href="#bracket">Bracket</a>' : ""}</article>${tiles}`;
+  }
+  // College Football Playoff bracket: each round's games with times, scores and who advanced.
+  function screenBracket() {
+    const lg = leagues().find(L => L.key === "CFB");
+    if (!lg || !lg.hasData || !lg.data) return `<div class="stub">The bracket is not loaded yet.</div>`;
+    const rounds = EV.filter(ev => /CFP/i.test(ev.name)).sort((x, y) => x.when.localeCompare(y.when));
+    const playoff = lg.data.games.filter(g => g.playoff);
+    const sections = rounds.map(ev => {
+      const last = ev.end || ev.when;
+      const games = playoff.filter(g => { const d = parseWhen(lg, g.when).date; return d && d >= ev.when && d <= last; })
+        .sort((a, b) => { const x = parseWhen(lg, a.when), y = parseWhen(lg, b.when); return x.date === y.date ? (x.time > y.time ? 1 : -1) : (x.date > y.date ? 1 : -1); });
+      if (!games.length) return "";
+      const rows = games.map(g => {
+        const p = parseWhen(lg, g.when);
+        const done = isFinal(g);
+        const side = (abbr, score, won) => `<div class="bk-team ${done && !won ? "out" : ""}">
+            <span class="bk-name">${esc(team(lg, abbr).name)}</span>
+            ${won ? '<span class="bk-adv">Advanced</span>' : ""}
+            <span class="bk-score">${done || g.status === "live" ? (score ?? 0) : ""}</span></div>`;
+        const aWon = done && g.awayScore > g.homeScore;
+        const hWon = done && g.homeScore > g.awayScore;
+        return `<div class="bk-game">
+          <div class="bk-when">${esc(fmtShort(p.date))} · ${esc(p.time)}${done ? " · Final" : ""}</div>
+          ${side(g.away, g.awayScore, aWon)}${side(g.home, g.homeScore, hWon)}
+        </div>`;
+      }).join("");
+      return `<div class="section">${esc(ev.name)}</div>${rows}`;
+    }).join("");
+    return `<div class="bk-head">College Football Playoff Bracket</div>${sections || '<div class="stub">No playoff games are listed yet.</div>'}`;
   }
   // Top-of-page banner while a big event is on: its name and the games played today.
   function bigEventBanner() {
@@ -764,7 +793,7 @@
   function render() {
     const r = route();
     renderChrome(r);
-    const body = { digest: screenDigest, scores: screenScores, calendar: screenCalendar, customize: screenCustomize }[r];
+    const body = { digest: screenDigest, scores: screenScores, calendar: screenCalendar, customize: screenCustomize, bracket: screenBracket }[r];
     const el = $("view");
     // Same page (a filter, day, league or week tap): keep the scroll position and skip replaying entrance animations, so taps respond at once.
     const same = r === lastRoute;
