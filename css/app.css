@@ -473,3 +473,5 @@ body.more #scrollHint { opacity:1; }
 .bk-name { flex:1; }
 .bk-adv { background:var(--gold); color:#121614; font:800 11px/1 Barlow,sans-serif; text-transform:uppercase; padding:4px 8px; border-radius:999px; }
 .bk-score { font:800 20px "Barlow Condensed",sans-serif; min-width:28px; text-align:right; }
+.start-ico { display:inline-flex; width:18px; height:18px; margin-right:6px; vertical-align:middle; }
+.start-ico svg { width:18px; height:18px; display:block; }

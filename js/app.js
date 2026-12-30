@@ -199,6 +199,13 @@
   }
 
   // ---- Header and nav ----
+  const line = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICON = {
+    digest: `<svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><line x1="37" y1="5" x2="25" y2="27" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M20 27 L30 27 L41 44 L9 44 Z"/></svg>`,
+    scores: line('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 10v4M16 10v4"/>'),
+    calendar: line('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+    customize: line('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>')
+  };
   function renderChrome(r) {
     // The wordmark shrinks on every tab except Sweeps (the first tab).
     // Build the header once so the wordmark keeps its state and can animate between sizes.
@@ -212,13 +219,6 @@
     // Live scores time sits in the header on the Scores tab.
     hdr.querySelector("#hdrStamp").textContent = liveStamp && anyLive() && r === "scores"
       ? `Updated ${liveStamp.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : "";
-    const line = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-    const ICON = {
-      digest: `<svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><line x1="37" y1="5" x2="25" y2="27" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M20 27 L30 27 L41 44 L9 44 Z"/></svg>`,
-      scores: line('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 10v4M16 10v4"/>'),
-      calendar: line('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
-      customize: line('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>')
-    };
     const items = [["digest", "Sweeps"], ["scores", "Scores"], ["calendar", "Calendar"], ["customize", "Settings"]];
     $("nav").innerHTML = items.map(([k, label]) => {
       const on = r === k;
@@ -770,7 +770,7 @@
       <div class="sub">Additional leagues</div>
       ${extra.length ? `<div class="ltile-grid">${extra.map(tile).join("")}</div>` : '<div class="note">All leagues are in My leagues.</div>'}`;
     const startBody = `<div class="seg" role="group" aria-label="Tab to open first">
-        ${[["digest", "Sweeps"], ["scores", "Scores"], ["calendar", "Calendar"]].map(([k, n]) => `<button type="button" class="${prefs.start === k ? "on" : ""}" data-start="${k}">${n}</button>`).join("")}
+        ${[["digest", "Sweeps"], ["scores", "Scores"], ["calendar", "Calendar"]].map(([k, n]) => `<button type="button" class="${prefs.start === k ? "on" : ""}" data-start="${k}"><span class="start-ico">${ICON[k]}</span>${n}</button>`).join("")}
       </div>`;
     const freqBody = `${view.freqInfo ? `<div class="freq-explain">${FREQ_INFO.map(([k, n, d]) => `<p><b>${n}</b> ${d}</p>`).join("")}</div>` : ""}
       ${leagues().some(L => leagueShown(L.key)) ? `<div class="freq">
