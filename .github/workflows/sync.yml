@@ -42,8 +42,8 @@ jobs:
         continue-on-error: true
         run: node scripts/ringer.mjs
 
-      - name: Pull championship odds (daily, FanDuel via The Odds API)
-        if: github.event.schedule == '0 9 * * *' || github.event_name == 'workflow_dispatch'
+      - name: Pull championship odds (parked; re-enable when odds are wanted again)
+        if: false
         continue-on-error: true
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}

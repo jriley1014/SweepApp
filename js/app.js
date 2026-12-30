@@ -588,7 +588,10 @@
     return { rec, last, sorted };
   }
   // Championship odds from FanDuel (data/odds.js), top 10 per league.
+  // Odds are parked: the tab stays hidden until this is turned back on.
+  const ODDS_PARKED = true;
   function oddsFor(L) {
+    if (ODDS_PARKED) return null;
     const o = window.SWEEP_ODDS && window.SWEEP_ODDS.leagues && window.SWEEP_ODDS.leagues[L.key];
     return o && o.outcomes && o.outcomes.length ? o : null;
   }
@@ -889,13 +892,13 @@
     Object.assign(bar.style, { top: hr.top + "px", height: hr.height + "px", background: hs.backgroundImage, backgroundColor: hs.backgroundColor });
     Object.assign(word.style, { left: br.left + "px", top: br.top + "px", fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight, letterSpacing: cs.letterSpacing, lineHeight: cs.lineHeight });
     broom.style.top = (hr.top + hr.height / 2 - 60) + "px";
-    const dur = 1200, ease = "ease-in-out";
+    const dur = 800, ease = "ease-in-out";
     bar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: dur, easing: ease, fill: "forwards" });
     broom.animate([{ transform: "translateX(-60px)" }, { transform: "translateX(calc(100vw - 60px))" }], { duration: dur, easing: ease, fill: "forwards" });
     word.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: dur - 200, fill: "both" });
     setTimeout(() => {
       intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" }).finished.then(() => intro.remove());
-    }, 2000);
+    }, 1300);
   }
   window.addEventListener("load", () => {
     loadLeagueData();
