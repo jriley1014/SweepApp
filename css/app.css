@@ -442,3 +442,5 @@ tr.out td { opacity:.55; }
 .freq-opt i { width:12px; height:12px; border-radius:50%; background:transparent; }
 .freq-opt.on { border-color:var(--green); }
 .freq-opt.on i { background:var(--green); }
+.day-seg { max-width:260px; }
+.link-btn { border:0; background:none; color:var(--green); font:700 13px Barlow,sans-serif; cursor:pointer; padding:0 0 0 10px; text-transform:none; letter-spacing:0; }

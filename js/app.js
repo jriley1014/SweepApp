@@ -88,7 +88,7 @@
   const team = (L, a) => L.data.teams[a] || { name: a, color: "#555", alt: "#333", logo: null, division: "" };
 
   // ---- View state (in memory) ----
-  const view = { league: "ALL", mode: "scores", week: {}, filter: "all" };
+  const view = { league: "ALL", mode: "scores", week: {}, filter: "all", day: "today" };
   function setDefaultWeeks() {
     leagues().forEach(L => { view.week[L.key] = null; });
   }
@@ -214,7 +214,7 @@
     const ranked = finals.filter(x => x.p.date === latest).sort((a, b) => strength(b) - strength(a));
     const mine = ranked.filter(x => followed(x.L.key, x.g.away) || followed(x.L.key, x.g.home));
     const day = mine.concat(ranked.filter(x => !mine.includes(x))).slice(0, Math.max(6, mine.length));
-    return `<div class="section">Water cooler</div>
+    return `<div class="section">Water cooler <button type="button" class="link-btn" data-go-yesterday="1">Yesterday's scores &rarr;</button></div>
       <div class="tiles-flat wc">${day.map((x, i) => calTile(x.L, x.g, x.p, i)).join("")}</div>`;
   }
   // Next big event: the first one that hasn't ended, with its tile photo (or league panel).
@@ -357,6 +357,10 @@
   // All: live games first (any league, any day), then today's games grouped by league.
   function screenAll() {
     const today = todayStr();
+    const yesterday = dateStr(new Date(Date.now() - 864e5));
+    const isYesterday = view.day === "yesterday";
+    const target = isYesterday ? yesterday : today;
+    const dayBar = `<div class="seg day-seg" role="group" aria-label="Day"><button class="${isYesterday ? "" : "on"}" data-day="today">Today</button><button class="${isYesterday ? "on" : ""}" data-day="yesterday">Yesterday</button></div>`;
     const rank = g => (g.status === "live" ? 0 : isFinal(g) ? 2 : 1);
     const live = [], byLeague = [];
     leagues().forEach(L => {
@@ -366,22 +370,22 @@
         if (!gameVisible(L, g)) return;
         const p = parseWhen(L, g.when);
         if (g.status === "live") live.push({ L, g, p });
-        else if (p.date === today) games.push({ L, g, p });
+        else if (p.date === target) games.push({ L, g, p });
       });
       if (games.length) byLeague.push({ L, games: games.sort((x, y) => rank(x.g) - rank(y.g)) });
     });
     if (!live.length && !byLeague.length) {
-      return `<div class="stub">No games today in the leagues you follow.</div>`;
+      return `${dayBar}<div class="stub">No games ${isYesterday ? "yesterday" : "today"} in the leagues you follow.</div>`;
     }
     let idx = 0;
     const group = (L, list) => `<section class="all-sec" style="--lc:${L.color}">
         <div class="all-h">${leagueBadge(L)}<span>${esc(L.name)}</span></div>
         <div class="grid">${list.map(({ L: l, g, p }) => strip(l, g, p, idx++, false)).join("")}</div></section>`;
-    const liveBlock = live.length
+    const liveBlock = live.length && !isYesterday
       ? `<div class="section live-h">Live now</div>${leagues().map(L => ({ L, games: live.filter(x => x.L === L) })).filter(x => x.games.length).map(x => group(x.L, x.games)).join("")}`
       : "";
     const todayBlock = byLeague.map(({ L, games }) => group(L, games)).join("");
-    return `${liveBlock}<div class="section">Today</div>${todayBlock}`;
+    return `${dayBar}${liveBlock}<div class="section">${isYesterday ? "Yesterday" : "Today"}</div>${todayBlock}`;
   }
   function screenScores() {
     const picker = leaguePicker();
@@ -718,6 +722,10 @@
   // ---- Events (delegated) ----
   document.addEventListener("click", e => {
     if (e.target.closest("#lgbtn")) { leaguesOpen = !leaguesOpen; render(); return; }
+    const gy = e.target.closest("[data-go-yesterday]");
+    if (gy) { view.league = "ALL"; view.day = "yesterday"; location.hash = "#scores"; render(); return; }
+    const dy = e.target.closest("[data-day]");
+    if (dy) { view.day = dy.dataset.day; render(); return; }
     const st = e.target.closest("[data-start]");
     if (st) { prefs.start = st.dataset.start; savePrefs(); render(); return; }
     const fq = e.target.closest("[data-freq]");
