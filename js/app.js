@@ -92,30 +92,35 @@
   // Final means the sync marked it final; live games also carry a running score.
   const isFinal = g => g.status ? g.status === "final" : g.awayScore != null && g.homeScore != null;
   // Display tweaks for specific teams, kept here so data syncs cannot overwrite them.
+  const WHITE_FILTER = "brightness(0) invert(1)";
+  const YELLOW_FILTER = "brightness(0) saturate(100%) invert(88%) sepia(60%) saturate(1500%) hue-rotate(5deg) brightness(104%)";
+  const GOLD_FILTER = "brightness(0) saturate(100%) invert(70%) sepia(70%) saturate(1200%) hue-rotate(2deg) brightness(100%)";
   const TEAM_TWEAKS = {
     "CFB:IOWA": { color: "#ffcd00" },
     "CFB:WAKE": { color: "#d2b589" },
-    "CFB:TEX": { logoColor: "#ffffff" },
-    "CFB:UTAH": { logoColor: "#ffffff" },
-    "CFB:ALA": { logoColor: "#ffffff" },
-    "CFB:ORE": { logoColor: "#fee123" },
-    "NBA:HOU": { logoColor: "#ffffff" },
+    "CFB:TEX": { logoFilter: WHITE_FILTER },
+    "CFB:UTAH": { logoFilter: WHITE_FILTER },
+    "CFB:ALA": { logoFilter: WHITE_FILTER },
+    "CFB:ORE": { logoFilter: YELLOW_FILTER },
+    "NBA:HOU": { logoFilter: WHITE_FILTER },
     "NBA:TOR": { color: "#000000" },
     "NBA:UTAH": { color: "#f9a01b" },
     "CFB:SMU": { color: "#0033a1" },
     "NBA:ORL": { color: "#000000" },
-    "CFB:OU": { logoColor: "#ffffff" },
+    "CFB:OU": { logoFilter: WHITE_FILTER },
     "CFB:CIN": { color: "#ffffff" },
     "CFB:CLEM": { color: "#522d80" },
     "CFB:OSU": { color: "#a7a8aa" },
     "CFB:BAY": { color: "#ffb81c" },
     "CFB:KSU": { color: "#6d6e71" },
     "CFB:CAL": { color: "#fdb515" },
-    "CFB:TENN": { logoColor: "#ffffff" },
+    "CFB:DUKE": { logoFilter: WHITE_FILTER },
+    "CBB:DUKE": { logoFilter: WHITE_FILTER },
+    "CFB:TENN": { logoFilter: WHITE_FILTER },
     "CFB:TA&M": { color: "#ffffff" },
     "CFB:WSU": { color: "#ffffff" },
-    "NFL:LAR": { logoColor: "#ffa300" },
-    "NFL:NYJ": { logoColor: "#ffffff" }
+    "NFL:LAR": { logoFilter: GOLD_FILTER },
+    "NFL:NYJ": { logoFilter: WHITE_FILTER }
   };
   const team = (L, a) => {
     const t = L.data.teams[a];
@@ -176,8 +181,8 @@
     const t = team(L, a);
     // No logo for this school: show a three-letter code on the tile instead.
     if (!t.logo) return `<span class="${cls} abbr-logo">${esc(String(a).slice(0, 3))}</span>`;
-    // A recoloured logo is drawn as a mask in the chosen color.
-    if (t.logoColor) return `<span class="${cls} logo-tint" role="img" aria-label="${esc(t.name)}" style="background:${t.logoColor};-webkit-mask:url('${t.logo}') center / contain no-repeat;mask:url('${t.logo}') center / contain no-repeat"></span>`;
+    // A recoloured logo is the same image with a CSS filter.
+    if (t.logoFilter) return `<img class="${cls}" src="${t.logo}" alt="${esc(t.name)}" style="filter:${t.logoFilter}">`;
     return `<img class="${cls}" src="${t.logo}" alt="${esc(t.name)}">`;
   }
   function leagueBadge(L) {
