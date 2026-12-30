@@ -462,3 +462,6 @@ tr.out td { opacity:.55; }
 #scrollHint { position:absolute; left:0; right:0; bottom:72px; height:56px; z-index:9; pointer-events:none; opacity:0; transition:opacity .25s; background:linear-gradient(to bottom, transparent, color-mix(in srgb, var(--ink) 16%, transparent)); }
 body.more #scrollHint { opacity:1; }
 .logo-tint { display:block; }
+.abbr-logo { font:800 30px/1 "Barlow Condensed",sans-serif; color:#fff; letter-spacing:.04em; text-shadow:0 2px 6px rgba(0,0,0,.35); }
+.half .abbr-logo { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); }
+.tb .abbr-logo { display:inline-block; margin-left:8px; font-size:22px; }

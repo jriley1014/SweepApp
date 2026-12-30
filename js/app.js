@@ -104,7 +104,18 @@
     "NBA:UTAH": { color: "#f9a01b" },
     "CFB:SMU": { color: "#0033a1" },
     "NBA:ORL": { color: "#000000" },
-    "CFB:OU": { logoColor: "#ffffff" }
+    "CFB:OU": { logoColor: "#ffffff" },
+    "CFB:CIN": { color: "#ffffff" },
+    "CFB:CLEM": { color: "#522d80" },
+    "CFB:OSU": { color: "#a7a8aa" },
+    "CFB:BAY": { color: "#ffb81c" },
+    "CFB:KSU": { color: "#6d6e71" },
+    "CFB:CAL": { color: "#fdb515" },
+    "CFB:TENN": { logoColor: "#ffffff" },
+    "CFB:TA&M": { color: "#ffffff" },
+    "CFB:WSU": { color: "#ffffff" },
+    "NFL:LAR": { logoColor: "#ffa300" },
+    "NFL:NYJ": { logoColor: "#ffffff" }
   };
   const team = (L, a) => {
     const t = L.data.teams[a];
@@ -163,7 +174,8 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function teamLogo(L, a, cls = "lg") {
     const t = team(L, a);
-    if (!t.logo) return "";
+    // No logo for this school: show a three-letter code on the tile instead.
+    if (!t.logo) return `<span class="${cls} abbr-logo">${esc(String(a).slice(0, 3))}</span>`;
     // A recoloured logo is drawn as a mask in the chosen color.
     if (t.logoColor) return `<span class="${cls} logo-tint" role="img" aria-label="${esc(t.name)}" style="background:${t.logoColor};-webkit-mask:url('${t.logo}') center / contain no-repeat;mask:url('${t.logo}') center / contain no-repeat"></span>`;
     return `<img class="${cls}" src="${t.logo}" alt="${esc(t.name)}">`;
