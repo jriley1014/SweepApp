@@ -228,8 +228,9 @@
     const last = e.end || e.when;
     const isCFP = /CFP|playoff/i.test(e.name);
     const games = lg && lg.hasData && lg.data ? lg.data.games.filter(g => { const d = parseWhen(lg, g.when).date; return d && d >= e.when && d <= last && (!isCFP || g.playoff); }) : [];
-    const tiles = games.length ? `<div class="tiles-flat wc">${games.map((g, i) => calTile(lg, g, parseWhen(lg, g.when), i, true)).join("")}</div>` : "";
-    return `<div class="section">Next big event</div>
+    const n = games.length, cols = n <= 2 ? 1 : n === 4 ? 2 : 3;
+    const tiles = games.length ? `<div class="tiles-flat wc" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${games.map((g, i) => calTile(lg, g, parseWhen(lg, g.when), i, true)).join("")}</div>` : "";
+    return `<div class="section">Next Big Event</div>
       <article class="ev-card next-event">${media}<div class="ev-over"><b>${esc(e.name)}</b><span>${range}</span></div></article>${tiles}`;
   }
   // Top-of-page banner while a big event is on: its name and the games played today.
@@ -244,7 +245,7 @@
       const p = parseWhen(lg, g.when);
       return `<div class="bb-g">${esc(team(lg, g.away).name)} at ${esc(team(lg, g.home).name)} · ${esc(p.time)}</div>`;
     }).join("");
-    return `<div class="big-banner"><div class="bb-k">Big event today</div><div class="bb-t">${esc(e.name)}</div>${lines}</div>`;
+    return `<div class="big-banner"><div class="bb-k">Big Event Today</div><div class="bb-t">${esc(e.name)}</div>${lines}</div>`;
   }
   // From The Ringer: one headline and link, shown on alternate days (headline and link only, no article text).
   function ringerCard() {
