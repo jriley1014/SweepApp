@@ -1,43 +1,43 @@
 // Daily digest. Refreshed by hand for now: replace this file each morning.
 // Every bullet links to its source. "dated" says whether the source's date was confirmed.
 window.SWEEP_DIGEST = {
-  date: "2026-12-28",
-  updated: "Checked Dec 28, 2026",
+  date: "2026-12-30",
+  updated: "Checked Dec 30, 2026",
   bullets: [
     {
-      headline: "The Bears clinched an NFL playoff berth with a Christmas win over the Packers",
+      headline: "Carolina scored six straight goals to pull away from Pittsburgh",
+      league: "NHL",
+      summary: "The Hurricanes' run came in a Dec. 27 game against the Penguins.",
+      details: "NHL.com's game recaps list a Dec. 27, 2026 recap of the Hurricanes scoring six straight goals to pull away from the Penguins.",
+      source: "NHL.com",
+      url: "https://www.nhl.com/news/topic/game-recaps/index",
+      dated: true
+    },
+    {
+      headline: "Brady Tkachuk reached 500 NHL points as Florida beat Tampa Bay",
+      league: "NHL",
+      summary: "The Panthers cruised past the Lightning on Dec. 27.",
+      details: "NHL.com's game recaps list a Dec. 27, 2026 recap of Brady Tkachuk scoring for his 500th NHL point, with the Panthers cruising past the Lightning.",
+      source: "NHL.com",
+      url: "https://www.nhl.com/news/topic/game-recaps/index",
+      dated: true
+    },
+    {
+      headline: "Iowa and Notre Dame meet in the Cotton Bowl on Friday, Jan. 1",
+      league: "CFB",
+      summary: "The Cotton Bowl kicks off at noon ET on TNT.",
+      details: "Bleacher Report's Dec. 28, 2026 quarterfinal preview lists No. 11 Iowa vs. No. 3 Notre Dame in the Cotton Bowl, Friday, Jan. 1, at noon ET on TNT.",
+      source: "Bleacher Report",
+      url: "https://bleacherreport.com/articles/25549302-2026-college-football-playoff-quarterfinals-picks-every-game",
+      dated: true
+    },
+    {
+      headline: "Week 17 NFL: Cleveland upset Pittsburgh while Jacksonville and New England won big",
       league: "NFL",
-      summary: "Chicago beat Green Bay 21-19 on Christmas Day.",
-      details: "Fox Sports' playoff picture, updated Dec. 25, has the Bears clinching a berth with the 21-19 win, and lays out the remaining Week 16 seeding battles.",
+      summary: "Fox Sports' live updates cover the Week 17 Sunday results.",
+      details: "Fox Sports' Week 17 live updates headline the Browns' upset of the Steelers, with Jacksonville and New England also winning. The page's date was not visible in our source, so check the article.",
       source: "Fox Sports",
-      url: "https://www.foxsports.com/stories/nfl/nfl-playoff-picture-bracket-afc-nfc-seeds-week-16",
-      dated: true
-    },
-    {
-      headline: "Miami and Utah open the College Football Playoff quarterfinals",
-      league: "CFB",
-      summary: "No. 7 Miami plays No. 2 Utah in the Fiesta Bowl on Dec. 30.",
-      details: "ABC7 Chicago's first look at the quarterfinals lists Miami vs. Utah as the first quarterfinal game, on Dec. 30 in the Fiesta Bowl.",
-      source: "ABC7 Chicago",
-      url: "https://abc7chicago.com/post/college-football-playoff-2026-quarterfinal-first-look/20179576/",
-      dated: true
-    },
-    {
-      headline: "Georgia meets BYU in the Peach Bowl on Friday, Jan. 1",
-      league: "CFB",
-      summary: "Georgia is the favorite, by 17 points.",
-      details: "AP's preview gives the Peach Bowl kickoff as 4 p.m. ET on Friday, Jan. 1, with Georgia favored by 17.",
-      source: "AP via WDBO",
-      url: "https://www.wdbo.com/sports/iowa-texas-byu/HTGTL5IS24ZQBHNOQOFFXNYHQM/",
-      dated: true
-    },
-    {
-      headline: "Arizona economists estimate the MLB lockout could cost Valley businesses a large sum",
-      league: "MLB",
-      summary: "The estimate covers Valley businesses in Arizona.",
-      details: "KTVK/KPHO reports an economists' estimate of what the MLB lockout could cost Valley businesses. The article date and the dollar figure were not visible in our source, so check the article.",
-      source: "azfamily (KTVK/KPHO)",
-      url: "https://www.azfamily.com/2026/12/20/fiesta-bowl-battle-coming-between-u-utes-cfp-quarterfinals/",
+      url: "https://www.foxsports.com/nfl/story/loomis-virus-uncertainty-doesn-t-alter-saints-high-goals-072820",
       dated: false
     }
   ]
