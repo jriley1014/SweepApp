@@ -322,7 +322,9 @@
       const next = all.findIndex(c => c.when && c.when >= today);
       return next >= 0 ? next : all.length - 1;
     })();
-    const columns = all.map((c, ci) => `<div class="bk-col ${ci === curIdx ? "current" : ""}">
+    // A round whose games are all final shrinks to small scorebugs.
+    const isDone = c => c.games.length > 0 && c.games.every(isFinal);
+    const columns = all.map((c, ci) => `<div class="bk-col ${ci === curIdx ? "current" : ""} ${isDone(c) ? "done" : ""}">
         <div class="bk-title">${esc(c.name)}</div>
         ${c.games.length ? c.games.sort(byTime).map((g, i) => calTile(lg, g, parseWhen(lg, g.when), i, true)).join("") : tbdSlots(c)}
       </div>`).join("");
