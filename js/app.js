@@ -121,7 +121,16 @@
     "CFB:TA&M": { color: "#ffffff" },
     "CFB:WSU": { color: "#ffffff" },
     "NFL:LAR": { logoFilter: GOLD_FILTER },
-    "NFL:NYJ": { logoFilter: WHITE_FILTER }
+    "NFL:NYJ": { logoFilter: WHITE_FILTER },
+    // Logos that disappeared into their own tile color: white (or silver) tiles so the logo shows.
+    "CFB:AFA": { color: "#c9d1d9" }, "CFB:BUFF": { color: "#c9d1d9" }, "CFB:NEV": { color: "#c9d1d9" },
+    "CFB:IND": { color: "#ffffff" }, "CFB:MSU": { color: "#ffffff" }, "CFB:PSU": { color: "#ffffff" },
+    "CFB:UCLA": { color: "#ffffff" }, "CFB:USU": { color: "#ffffff" },
+    "NFL:NYG": { color: "#ffffff" }, "NBA:PHI": { color: "#ffffff" }, "NHL:TB": { color: "#ffffff" },
+    "MLB:ATH": { color: "#ffffff" }, "MLB:STL": { color: "#ffffff" }, "MLB:LAD": { color: "#ffffff" },
+    "MLB:SD": { color: "#ffffff" }, "MLB:PHI": { color: "#ffffff" }, "MLB:TB": { color: "#ffffff" },
+    "MLB:COL": { color: "#c9d1d9" }, "MLB:CIN": { color: "#ffffff" }, "MLB:KC": { color: "#ffffff" },
+    "MLB:NYY": { color: "#ffffff" }
   };
   const team = (L, a) => {
     const t = L.data.teams[a];
