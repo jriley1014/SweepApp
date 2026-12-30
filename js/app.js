@@ -37,6 +37,12 @@
   // How often each league shows in Sweeps: every day, big moments only, or season outlook only.
   const FREQS = ["daily", "big", "outlook"];
   const FREQ_NAMES = { daily: "Daily", big: "Big moments", outlook: "Outlook" };
+  const FREQ_BROOMS = { daily: 3, big: 2, outlook: 1 };
+  const FREQ_INFO = [
+    ["daily", "Every day", "Every result and news item for the league, as it happens."],
+    ["big", "Big moments", "Only the headline turns: playoff spots clinched or lost, title races, and milestones."],
+    ["outlook", "Outlook", "Where the season is heading and who is favored. No game recaps."]
+  ];
   function freqFor(lg) { return prefs.freq[lg] || "daily"; }
   function loadPrefs() {
     try {
@@ -88,7 +94,7 @@
   const team = (L, a) => L.data.teams[a] || { name: a, color: "#555", alt: "#333", logo: null, division: "" };
 
   // ---- View state (in memory) ----
-  const view = { league: "ALL", mode: "scores", week: {}, filter: "all", day: "today" };
+  const view = { league: "ALL", mode: "scores", week: {}, filter: "all", day: "today", freqInfo: false };
   function setDefaultWeeks() {
     leagues().forEach(L => { view.week[L.key] = null; });
   }
@@ -689,12 +695,12 @@
       <div class="seg" role="group" aria-label="Tab to open first">
         ${[["digest", "Sweeps"], ["scores", "Scores"], ["calendar", "Calendar"]].map(([k, n]) => `<button type="button" class="${prefs.start === k ? "on" : ""}" data-start="${k}">${n}</button>`).join("")}
       </div>
-      <div class="section">How often in Sweeps</div>
+      <div class="section sec-info">Sweep frequency <button type="button" class="info-btn" data-freq-info="1" aria-expanded="${view.freqInfo}" aria-label="What the sweep frequency levels mean">i</button></div>
+      ${view.freqInfo ? `<div class="freq-explain">${FREQ_INFO.map(([k, n, d]) => `<p><b>${n}</b> ${d}</p>`).join("")}</div>` : ""}
       ${leagues().some(L => leagueShown(L.key)) ? `<div class="freq">
-        <div class="freq-head"><span></span>${FREQS.map(f => `<span>${FREQ_NAMES[f]}</span>`).join("")}</div>
         ${leagues().filter(L => leagueShown(L.key)).map(L => `<div class="freq-row">
-          <span class="freq-name">${L.name}</span>
-          ${FREQS.map(f => `<button type="button" class="freq-opt ${freqFor(L.key) === f ? "on" : ""}" data-freq-league="${L.key}" data-freq="${f}" aria-pressed="${freqFor(L.key) === f}" aria-label="${L.name}: ${FREQ_NAMES[f]}"><i aria-hidden="true"></i></button>`).join("")}
+          <span class="freq-name">${L.logo ? `<img src="${L.logo}" alt="${L.name}">` : L.name}</span>
+          ${FREQS.map(f => `<button type="button" class="freq-opt ${freqFor(L.key) === f ? "on" : ""}" data-freq-league="${L.key}" data-freq="${f}" aria-pressed="${freqFor(L.key) === f}" aria-label="${L.name}: ${FREQ_NAMES[f]}" title="${FREQ_NAMES[f]}">${Array(FREQ_BROOMS[f]).fill(BROOM).join("")}</button>`).join("")}
         </div>`).join("")}
       </div>` : '<div class="note">Add a league to My leagues to set how often it shows.</div>'}
       <div class="section">Your teams</div>
@@ -728,6 +734,8 @@
     if (dy) { view.day = dy.dataset.day; render(); return; }
     const st = e.target.closest("[data-start]");
     if (st) { prefs.start = st.dataset.start; savePrefs(); render(); return; }
+    const fi = e.target.closest("[data-freq-info]");
+    if (fi) { view.freqInfo = !view.freqInfo; render(); return; }
     const fq = e.target.closest("[data-freq]");
     if (fq) { prefs.freq[fq.dataset.freqLeague] = fq.dataset.freq; savePrefs(); render(); return; }
     const t = e.target.closest("[data-team],[data-hide],[data-move],[data-league],[data-week],[data-filter],[data-cal],[data-calday],[data-gx],[data-today],[data-more],[data-mode]");
