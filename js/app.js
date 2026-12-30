@@ -126,7 +126,8 @@
   const team = (L, a) => {
     const t = L.data.teams[a];
     if (!t) return { name: a, color: "#555", alt: "#333", logo: null, division: "" };
-    const tw = TEAM_TWEAKS[teamKey(L.key, a)];
+    // College basketball uses the same school tweaks as college football, matched by abbreviation.
+    const tw = TEAM_TWEAKS[teamKey(L.key, a)] || (L.college ? TEAM_TWEAKS["CFB:" + a] : undefined);
     return tw ? { ...t, ...tw } : t;
   };
 
