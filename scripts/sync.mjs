@@ -206,6 +206,32 @@ async function enrichCollege(cfg, teams, prevTeams) {
   if (failed) console.warn(`  ${failed} team page(s) failed; they will be retried next sync`);
 }
 
+// Every college team from ESPN's team list, so each school has its logo and colors even without a game in the window.
+async function addCollegeTeams(cfg, teams) {
+  if (!cfg.groups) return;
+  try {
+    const data = await getJSON(`${ESPN}/${cfg.path}/teams?limit=1000`);
+    const rows = (data.sports || []).flatMap(s => (s.leagues || []).flatMap(l => l.teams || []));
+    for (const row of rows) {
+      const t = row.team || {};
+      const abbr = t.abbreviation;
+      if (!abbr || teams[abbr]) continue;
+      teams[abbr] = {
+        id: t.id ? String(t.id) : undefined,
+        name: t.shortDisplayName || t.name || abbr,
+        color: t.color ? `#${t.color}` : "#555555",
+        alt: t.alternateColor ? `#${t.alternateColor}` : "#333333",
+        logo: (t.logos && t.logos[0] && t.logos[0].href) || null,
+        division: "",
+        conf: "",
+        d1: false
+      };
+    }
+  } catch (err) {
+    console.warn(`  full college team list failed: ${err.message}`);
+  }
+}
+
 // ---- Write ----
 const nowET = () => {
   const d = new Date();
@@ -255,6 +281,7 @@ async function syncLeague(key, mode) {
     }
   }
   await enrichCollege(cfg, teams, prevTeams);
+  await addCollegeTeams(cfg, teams);
   const out = { asOf: nowET(), season, teams, games: sortedGames };
   // Nothing scheduled in the next two weeks: show the next regular-season game (kept between runs).
   const nowMs = Date.now();
