@@ -122,15 +122,15 @@
     "CFB:WSU": { color: "#ffffff" },
     "NFL:LAR": { logoFilter: GOLD_FILTER },
     "NFL:NYJ": { logoFilter: WHITE_FILTER },
-    // Logos that disappeared into their own tile color: white (or silver) tiles so the logo shows.
-    "CFB:AFA": { color: "#c9d1d9" }, "CFB:BUFF": { color: "#c9d1d9" }, "CFB:NEV": { color: "#c9d1d9" },
-    "CFB:IND": { color: "#ffffff" }, "CFB:MSU": { color: "#ffffff" }, "CFB:PSU": { color: "#ffffff" },
-    "CFB:UCLA": { color: "#ffffff" }, "CFB:USU": { color: "#ffffff" },
-    "NFL:NYG": { color: "#ffffff" }, "NBA:PHI": { color: "#ffffff" }, "NHL:TB": { color: "#ffffff" },
-    "MLB:ATH": { color: "#ffffff" }, "MLB:STL": { color: "#ffffff" }, "MLB:LAD": { color: "#ffffff" },
-    "MLB:SD": { color: "#ffffff" }, "MLB:PHI": { color: "#ffffff" }, "MLB:TB": { color: "#ffffff" },
-    "MLB:COL": { color: "#c9d1d9" }, "MLB:CIN": { color: "#ffffff" }, "MLB:KC": { color: "#ffffff" },
-    "MLB:NYY": { color: "#ffffff" }
+    // Logos that were hard to see on their own team color: keep the color, make the logo white.
+    "CFB:AFA": { logoFilter: WHITE_FILTER }, "CFB:BUFF": { logoFilter: WHITE_FILTER }, "CFB:NEV": { logoFilter: WHITE_FILTER },
+    "CFB:IND": { logoFilter: WHITE_FILTER }, "CFB:MSU": { logoFilter: WHITE_FILTER }, "CFB:PSU": { logoFilter: WHITE_FILTER },
+    "CFB:UCLA": { logoFilter: WHITE_FILTER }, "CFB:USU": { logoFilter: WHITE_FILTER },
+    "NFL:NYG": { logoFilter: WHITE_FILTER }, "NBA:PHI": { logoFilter: WHITE_FILTER }, "NHL:TB": { logoFilter: WHITE_FILTER },
+    "MLB:ATH": { logoFilter: WHITE_FILTER }, "MLB:STL": { logoFilter: WHITE_FILTER }, "MLB:LAD": { logoFilter: WHITE_FILTER },
+    "MLB:SD": { logoFilter: WHITE_FILTER }, "MLB:PHI": { logoFilter: WHITE_FILTER }, "MLB:TB": { logoFilter: WHITE_FILTER },
+    "MLB:COL": { logoFilter: WHITE_FILTER }, "MLB:CIN": { logoFilter: WHITE_FILTER }, "MLB:KC": { logoFilter: WHITE_FILTER },
+    "MLB:NYY": { logoFilter: WHITE_FILTER }
   };
   const team = (L, a) => {
     const t = L.data.teams[a];
