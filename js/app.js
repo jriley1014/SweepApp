@@ -228,9 +228,23 @@
     const last = e.end || e.when;
     const isCFP = /CFP|playoff/i.test(e.name);
     const games = lg && lg.hasData && lg.data ? lg.data.games.filter(g => { const d = parseWhen(lg, g.when).date; return d && d >= e.when && d <= last && (!isCFP || g.playoff); }) : [];
-    const tiles = games.length ? `<div class="tiles-flat wc">${games.map((g, i) => calTile(lg, g, parseWhen(lg, g.when), i)).join("")}</div>` : "";
+    const tiles = games.length ? `<div class="tiles-flat wc">${games.map((g, i) => calTile(lg, g, parseWhen(lg, g.when), i, true)).join("")}</div>` : "";
     return `<div class="section">Next big event</div>
       <article class="ev-card next-event">${media}<div class="ev-over"><b>${esc(e.name)}</b><span>${range}</span></div></article>${tiles}`;
+  }
+  // Top-of-page banner while a big event is on: its name and the games played today.
+  function bigEventBanner() {
+    const today = todayStr();
+    const e = EV.find(ev => ev.when <= today && (ev.end || ev.when) >= today);
+    if (!e) return "";
+    const lg = leagues().find(L => L.name === e.sport) || leagues().find(L => L.key === String(e.sport).toUpperCase());
+    const isCFP = /CFP|playoff/i.test(e.name);
+    const todays = lg && lg.hasData && lg.data ? lg.data.games.filter(g => { const p = parseWhen(lg, g.when); return p.date === today && (!isCFP || g.playoff); }) : [];
+    const lines = todays.map(g => {
+      const p = parseWhen(lg, g.when);
+      return `<div class="bb-g">${esc(team(lg, g.away).name)} at ${esc(team(lg, g.home).name)} · ${esc(p.time)}</div>`;
+    }).join("");
+    return `<div class="big-banner"><div class="bb-k">Big event today</div><div class="bb-t">${esc(e.name)}</div>${lines}</div>`;
   }
   // From The Ringer: one headline and link, shown on alternate days (headline and link only, no article text).
   function ringerCard() {
@@ -258,6 +272,7 @@
         </div>
       </details>`).join("");
     return `<div class="dgst">
+      ${bigEventBanner()}
       <div class="digest-date">${fmtLong(D.date)}</div>
       <div class="dgst-cols">
         <div class="dgst-main"><div class="grid">${bullets}</div>${ringerCard()}</div>
@@ -452,14 +467,15 @@
   const calIsOpen = key => calDefaultOpen(key.split("|")[0]) !== calFlip.has(key);
   const addDays = (ds, n) => { const d = new Date(ds + "T12:00:00"); d.setDate(d.getDate() + n); return dateStr(d); };
   // Calendar tile: team-colored bars with logos, score on the right, status underneath. Three across.
-  function calTile(L, g, p, i) {
+  function calTile(L, g, p, i, withDate) {
     const a = team(L, g.away), h = team(L, g.home);
     const done = isFinal(g), live = g.status === "live";
     const showScore = done || live;
     const aLose = done && !(g.awayScore > g.homeScore);
     const hLose = done && !(g.homeScore > g.awayScore);
     const bar = (t, abbr, score, lose) => `<div class="tb ${lose ? "lose" : ""}" style="background:${t.color}">${teamLogo(L, abbr, "tlogo")}${showScore ? `<span class="ts">${score ?? 0}</span>` : ""}</div>`;
-    const foot = done ? "Final" : live ? esc(g.liveDetail || "Live") : esc(p.time);
+    const when = withDate && p.date ? `${fmtShort(p.date)} · ${p.time}` : p.time;
+    const foot = done ? "Final" : live ? esc(g.liveDetail || "Live") : esc(when);
     return `<div class="tile ${live ? "live" : ""}" style="--i:${i}" role="img" aria-label="${esc(a.name)} ${g.awayScore ?? ""}, ${esc(h.name)} ${g.homeScore ?? ""}, ${esc(foot)}">${bar(a, g.away, g.awayScore, aLose)}${bar(h, g.home, g.homeScore, hLose)}<span class="tf ${live ? "live" : ""}">${foot}</span></div>`;
   }
   function calDaySection(ds, entries) {

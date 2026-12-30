@@ -63,6 +63,10 @@ header .title.green { color:#0f5a2c; }
 .txt-badge { display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:26px; border-radius:6px; color:#fff; font:800 12px/1 "Barlow Condensed",sans-serif; padding:0 5px; }
 
 /* Digest */
+.big-banner { background:linear-gradient(90deg,#0f3d22,#2fbf5b); color:#fff; border-radius:12px; padding:14px 18px; margin:6px 0 18px; }
+.bb-k { font:700 12px/1 Barlow,sans-serif; letter-spacing:.1em; text-transform:uppercase; opacity:.85; }
+.bb-t { font:800 26px/1.1 "Barlow Condensed",sans-serif; margin-top:6px; }
+.bb-g { font:600 15px/1.4 Barlow,sans-serif; margin-top:4px; opacity:.95; }
 .digest-date { font:800 26px/1.05 "Barlow Condensed",sans-serif; margin:4px 2px 18px; }
 .digest-meta { font-size:13px; color:var(--muted); margin:0 2px 12px; }
 .bullet { background:var(--card); border-radius:14px; margin-bottom:10px; box-shadow:0 1px 2px rgba(0,0,0,.06); overflow:hidden; animation:fadeUp .8s cubic-bezier(.22,.61,.36,1) both; animation-delay:calc(var(--i,0)*100ms); }
