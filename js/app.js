@@ -303,11 +303,19 @@
       if (col) col.games.push(g);
       else if (cols.length && d < cols[0].when) first.games.push(g);
     });
-    const all = (first.games.length ? [first] : []).concat(cols).filter(c => c.games.length);
+    const today = todayStr();
+    // Rounds that have not started yet, with no games listed, show TBD slots on their dates.
+    const future = c => c.games.length === 0 && (c.end || c.when) >= today;
+    const all = (first.games.length ? [first] : []).concat(cols).filter(c => c.games.length || future(c));
     if (!all.length) return `<div class="bk-head">College Football Playoff Bracket</div><div class="stub">No playoff games are listed yet.</div>`;
     const byTime = (a, b) => { const x = parseWhen(lg, a.when), y = parseWhen(lg, b.when); return x.date === y.date ? (x.time > y.time ? 1 : -1) : (x.date > y.date ? 1 : -1); };
+    const dayLabel = d => d ? new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : "";
+    const tbdSlots = c => {
+      const n = /Championship/i.test(c.name) ? 1 : /Semifinal/i.test(c.name) ? 2 : 4;
+      const slot = `<div class="bk-tbd"><div class="bk-tbd-t">TBD</div><div class="bk-tbd-d">${esc(dayLabel(c.when))}${c.end && c.end !== c.when ? " – " + esc(dayLabel(c.end)) : ""}</div></div>`;
+      return Array.from({ length: n }, () => slot).join("");
+    };
     // The round being played now (or the next one) gets a gold band.
-    const today = todayStr();
     const curIdx = (() => {
       const live = all.findIndex(c => c.when && c.when <= today && c.end >= today);
       if (live >= 0) return live;
@@ -316,7 +324,7 @@
     })();
     const columns = all.map((c, ci) => `<div class="bk-col ${ci === curIdx ? "current" : ""}">
         <div class="bk-title">${esc(c.name)}</div>
-        ${c.games.sort(byTime).map((g, i) => calTile(lg, g, parseWhen(lg, g.when), i, true)).join("")}
+        ${c.games.length ? c.games.sort(byTime).map((g, i) => calTile(lg, g, parseWhen(lg, g.when), i, true)).join("") : tbdSlots(c)}
       </div>`).join("");
     return `<div class="bk-head">College Football Playoff Bracket</div><div class="bk-cols">${columns}</div>`;
   }

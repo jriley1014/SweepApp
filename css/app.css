@@ -477,3 +477,6 @@ body.more #scrollHint { opacity:1; }
 .bk-col { scroll-snap-align:center; }
 .bk-col.current { background:linear-gradient(180deg, rgba(245,197,66,.22), rgba(245,197,66,.06)); border:2px solid var(--gold); border-radius:16px; padding:10px 8px; }
 .bk-col.current .bk-title { color:var(--gold); font-weight:800; }
+.bk-tbd { border:1px dashed rgba(127,127,127,.6); border-radius:12px; padding:10px 12px; margin:0 0 10px; min-height:76px; box-sizing:border-box; background:rgba(127,127,127,.08); }
+.bk-tbd-t { font-weight:800; letter-spacing:.06em; font-size:15px; }
+.bk-tbd-d { font-size:12px; opacity:.75; margin-top:4px; }
