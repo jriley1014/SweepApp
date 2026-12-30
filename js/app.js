@@ -91,7 +91,19 @@
   // ---- Game helpers ----
   // Final means the sync marked it final; live games also carry a running score.
   const isFinal = g => g.status ? g.status === "final" : g.awayScore != null && g.homeScore != null;
-  const team = (L, a) => L.data.teams[a] || { name: a, color: "#555", alt: "#333", logo: null, division: "" };
+  // Display tweaks for specific teams, kept here so data syncs cannot overwrite them.
+  const TEAM_TWEAKS = {
+    "CFB:IOWA": { color: "#ffcd00" },
+    "CFB:WAKE": { color: "#c9a227" },
+    "CFB:TEX": { logoWhite: true },
+    "CFB:UTAH": { logoWhite: true }
+  };
+  const team = (L, a) => {
+    const t = L.data.teams[a];
+    if (!t) return { name: a, color: "#555", alt: "#333", logo: null, division: "" };
+    const tw = TEAM_TWEAKS[teamKey(L.key, a)];
+    return tw ? { ...t, ...tw } : t;
+  };
 
   // ---- View state (in memory) ----
   const view = { league: "ALL", mode: "scores", week: {}, filter: "all", day: "today", freqInfo: false, trays: {} };
@@ -143,7 +155,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function teamLogo(L, a, cls = "lg") {
     const t = team(L, a);
-    return t.logo ? `<img class="${cls}" src="${t.logo}" alt="${esc(t.name)}">` : "";
+    return t.logo ? `<img class="${cls}" src="${t.logo}" alt="${esc(t.name)}"${t.logoWhite ? ' style="filter:brightness(0) invert(1)"' : ""}>` : "";
   }
   function leagueBadge(L) {
     return L.logo ? `<img class="lg" src="${L.logo}" alt="${L.name}">` : `<span class="txt-badge" style="background:${L.color}">${L.name}</span>`;
