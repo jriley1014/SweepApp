@@ -686,8 +686,13 @@
         ${[["digest", "Sweeps"], ["scores", "Scores"], ["calendar", "Calendar"]].map(([k, n]) => `<button type="button" class="${prefs.start === k ? "on" : ""}" data-start="${k}">${n}</button>`).join("")}
       </div>
       <div class="section">How often in Sweeps</div>
-      ${leagues().filter(L => leagueShown(L.key)).map(L => `<div class="freq-row"><span class="freq-name">${L.name}</span>
-        <div class="seg" role="group" aria-label="How often ${L.name} shows in Sweeps">${FREQS.map(f => `<button type="button" class="${freqFor(L.key) === f ? "on" : ""}" data-freq-league="${L.key}" data-freq="${f}">${FREQ_NAMES[f]}</button>`).join("")}</div></div>`).join("") || '<div class="note">Add a league to My leagues to set how often it shows.</div>'}
+      ${leagues().some(L => leagueShown(L.key)) ? `<div class="freq">
+        <div class="freq-head"><span></span>${FREQS.map(f => `<span>${FREQ_NAMES[f]}</span>`).join("")}</div>
+        ${leagues().filter(L => leagueShown(L.key)).map(L => `<div class="freq-row">
+          <span class="freq-name">${L.name}</span>
+          ${FREQS.map(f => `<button type="button" class="freq-opt ${freqFor(L.key) === f ? "on" : ""}" data-freq-league="${L.key}" data-freq="${f}" aria-pressed="${freqFor(L.key) === f}" aria-label="${L.name}: ${FREQ_NAMES[f]}"><i aria-hidden="true"></i></button>`).join("")}
+        </div>`).join("")}
+      </div>` : '<div class="note">Add a league to My leagues to set how often it shows.</div>'}
       <div class="section">Your teams</div>
       <div class="note">Used by the My teams filter on Calendar. Open a league to pick teams.</div>
       ${teamDropdowns()}`;
