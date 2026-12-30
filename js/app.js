@@ -725,9 +725,17 @@
   // ---- Customize ----
   // Teams, one dropdown per league. Inside each league, teams are grouped by division (pro) or
   // conference (college). College shows only FBS (football) and Division I (basketball) teams.
+  // Dark or light text, whichever reads better on the team's color (same color as its scorebug).
+  function inkOn(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+    if (!m) return "#fff";
+    const n = parseInt(m[1], 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? "#111" : "#fff";
+  }
   function teamButton(L, a) {
-    return `<button class="tbtn ${followed(L.key, a) ? "on" : ""}" data-team="${L.key}:${a}" aria-pressed="${followed(L.key, a)}">
-        ${teamLogo(L, a, "")}${esc(team(L, a).name)}
+    const t = team(L, a);
+    return `<button class="tbtn ${followed(L.key, a) ? "on" : ""}" style="background:${t.color};color:${inkOn(t.color)}" data-team="${L.key}:${a}" aria-pressed="${followed(L.key, a)}">
+        ${teamLogo(L, a, "")}${esc(t.name)}
       </button>`;
   }
   const tdOpen = new Set();  // team drawers the viewer opened, kept across redraws
