@@ -473,3 +473,7 @@ body.more #scrollHint { opacity:1; }
 @media (min-width:900px) { .bk-col { flex-basis:210px; } }
 .start-ico { display:inline-flex; width:18px; height:18px; margin-right:6px; vertical-align:middle; }
 .start-ico svg { width:18px; height:18px; display:block; }
+.bk-cols { scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; }
+.bk-col { scroll-snap-align:center; }
+.bk-col.current { background:linear-gradient(180deg, rgba(245,197,66,.22), rgba(245,197,66,.06)); border:2px solid var(--gold); border-radius:16px; padding:10px 8px; }
+.bk-col.current .bk-title { color:var(--gold); font-weight:800; }

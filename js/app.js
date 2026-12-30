@@ -306,7 +306,15 @@
     const all = (first.games.length ? [first] : []).concat(cols).filter(c => c.games.length);
     if (!all.length) return `<div class="bk-head">College Football Playoff Bracket</div><div class="stub">No playoff games are listed yet.</div>`;
     const byTime = (a, b) => { const x = parseWhen(lg, a.when), y = parseWhen(lg, b.when); return x.date === y.date ? (x.time > y.time ? 1 : -1) : (x.date > y.date ? 1 : -1); };
-    const columns = all.map(c => `<div class="bk-col">
+    // The round being played now (or the next one) gets a gold band.
+    const today = todayStr();
+    const curIdx = (() => {
+      const live = all.findIndex(c => c.when && c.when <= today && c.end >= today);
+      if (live >= 0) return live;
+      const next = all.findIndex(c => c.when && c.when >= today);
+      return next >= 0 ? next : all.length - 1;
+    })();
+    const columns = all.map((c, ci) => `<div class="bk-col ${ci === curIdx ? "current" : ""}">
         <div class="bk-title">${esc(c.name)}</div>
         ${c.games.sort(byTime).map((g, i) => calTile(lg, g, parseWhen(lg, g.when), i, true)).join("")}
       </div>`).join("");
@@ -800,6 +808,11 @@
     const on = el.querySelector(".week-row .on");
     if (on && on.parentNode) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.clientWidth / 2 + on.offsetWidth / 2;
     updateScrollHint();
+    // Open the bracket on the round being played now.
+    if (!same && r === "bracket") {
+      const cur = el.querySelector(".bk-col.current");
+      if (cur && cur.parentNode) cur.parentNode.scrollLeft = cur.offsetLeft - cur.parentNode.clientWidth / 2 + cur.offsetWidth / 2;
+    }
   }
   // A soft fade above the tab bar while there is more to scroll down to.
   function updateScrollHint() {
