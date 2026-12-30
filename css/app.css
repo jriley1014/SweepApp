@@ -278,7 +278,7 @@ nav a.tab:active { opacity:.6; }
 .ltile-art .lgt-txt { width:42px; height:42px; border-radius:10px; font-size:11px; }
 .ltile-name { width:100%; font:700 12px/1.1 Barlow,sans-serif; text-align:center; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ltile-name small { display:inline-block; font:600 10px/1 Barlow,sans-serif; color:var(--muted); margin-left:4px; text-transform:uppercase; letter-spacing:.06em; }
-.ltile-btn { position:absolute; top:-7px; right:-7px; width:28px; height:28px; border-radius:50%; border:2px solid var(--card); color:#fff; font:800 18px/1 Barlow,sans-serif; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; transition:transform .35s cubic-bezier(.22,.61,.36,1); }
+.ltile-btn { position:absolute; top:-6px; right:-6px; width:22px; height:22px; border-radius:50%; border:1.5px solid var(--card); color:#fff; font:800 14px/1 Barlow,sans-serif; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; transition:transform .35s cubic-bezier(.22,.61,.36,1); }
 .ltile-btn.minus { background:#e0283c; }
 .ltile-btn.plus { background:#1f9d55; }
 .ltile-btn:active { transform:scale(.9); }
@@ -300,7 +300,7 @@ nav a.tab:active { opacity:.6; }
 .screen.still, .screen.still * { animation:none !important; }
 /* Larger tap targets for chips and tiles. */
 .chip { min-height:40px; }
-.ltile-btn { width:34px; height:34px; font-size:20px; top:-9px; right:-9px; }
+.ltile-btn { width:22px; height:22px; font-size:14px; top:-6px; right:-6px; border-width:1.5px; }
 
 /* Big events: compact picture cards, title and dates over the image. */
 .ev-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
@@ -449,3 +449,9 @@ tr.out td { opacity:.55; }
 .section .link-btn { order:2; margin-left:0; }
 .section::after { order:1; }
 .link-btn { border:0; background:none; color:var(--green); font:700 13px Barlow,sans-serif; cursor:pointer; padding:0 0 0 10px; text-transform:none; letter-spacing:0; }
+.tray-h { display:flex; align-items:center; gap:10px; margin:14px 2px 8px; }
+.tray-h::after { content:""; flex:1; height:1px; background:#cfd2ca; order:5; }
+.tray-t { border:0; background:none; padding:0; cursor:pointer; font:700 13px/1 Barlow,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:8px; }
+.tray-t i { font-style:normal; font-size:11px; }
+.tray-b { margin:0 0 12px; }
+.sub { font:700 12px/1 Barlow,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:6px 2px 8px; }

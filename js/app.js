@@ -94,7 +94,7 @@
   const team = (L, a) => L.data.teams[a] || { name: a, color: "#555", alt: "#333", logo: null, division: "" };
 
   // ---- View state (in memory) ----
-  const view = { league: "ALL", mode: "scores", week: {}, filter: "all", day: "today", freqInfo: false };
+  const view = { league: "ALL", mode: "scores", week: {}, filter: "all", day: "today", freqInfo: false, trays: {} };
   function setDefaultWeeks() {
     leagues().forEach(L => { view.week[L.key] = null; });
   }
@@ -686,26 +686,35 @@
     };
     const mine = leagues().filter(L => leagueShown(L.key));
     const extra = leagues().filter(L => !leagueShown(L.key));
-    return `
-      <div class="section">My leagues</div>
+    // Settings groups fold into trays: tap a title to open or close it.
+    const tray = (k, title, body, extra = "") => {
+      const open = !!view.trays[k];
+      return `<div class="tray ${open ? "open" : ""}">
+        <div class="tray-h"><button type="button" class="tray-t" data-tray="${k}" aria-expanded="${open}">${title}<i aria-hidden="true">${open ? "&#9652;" : "&#9662;"}</i></button>${extra}</div>
+        ${open ? `<div class="tray-b">${body}</div>` : ""}
+      </div>`;
+    };
+    const leaguesBody = `
+      <div class="sub">My leagues</div>
       ${mine.length ? `<div class="ltile-grid">${mine.map((L, i) => tile(L, { first: i === 0, last: i === mine.length - 1 })).join("")}</div>` : '<div class="note">Add a league below to see it here.</div>'}
-      <div class="section">Additional leagues</div>
-      ${extra.length ? `<div class="ltile-grid">${extra.map(tile).join("")}</div>` : '<div class="note">All leagues are in My leagues.</div>'}
-      <div class="section">Opens first</div>
-      <div class="seg" role="group" aria-label="Tab to open first">
+      <div class="sub">Additional leagues</div>
+      ${extra.length ? `<div class="ltile-grid">${extra.map(tile).join("")}</div>` : '<div class="note">All leagues are in My leagues.</div>'}`;
+    const startBody = `<div class="seg" role="group" aria-label="Tab to open first">
         ${[["digest", "Sweeps"], ["scores", "Scores"], ["calendar", "Calendar"]].map(([k, n]) => `<button type="button" class="${prefs.start === k ? "on" : ""}" data-start="${k}">${n}</button>`).join("")}
-      </div>
-      <div class="section sec-info">Sweep frequency <button type="button" class="info-btn" data-freq-info="1" aria-expanded="${view.freqInfo}" aria-label="What the sweep frequency levels mean">i</button></div>
-      ${view.freqInfo ? `<div class="freq-explain">${FREQ_INFO.map(([k, n, d]) => `<p><b>${n}</b> ${d}</p>`).join("")}</div>` : ""}
+      </div>`;
+    const freqBody = `${view.freqInfo ? `<div class="freq-explain">${FREQ_INFO.map(([k, n, d]) => `<p><b>${n}</b> ${d}</p>`).join("")}</div>` : ""}
       ${leagues().some(L => leagueShown(L.key)) ? `<div class="freq">
         ${leagues().filter(L => leagueShown(L.key)).map(L => `<div class="freq-row">
           <span class="freq-name">${L.logo ? `<img src="${L.logo}" alt="${L.name}">` : L.name}</span>
           ${FREQS.map(f => `<button type="button" class="freq-opt ${freqFor(L.key) === f ? "on" : ""}" data-freq-league="${L.key}" data-freq="${f}" aria-pressed="${freqFor(L.key) === f}" aria-label="${L.name}: ${FREQ_NAMES[f]}" title="${FREQ_NAMES[f]}">${Array(FREQ_BROOMS[f]).fill(BROOM).join("")}</button>`).join("")}
         </div>`).join("")}
-      </div>` : '<div class="note">Add a league to My leagues to set how often it shows.</div>'}
-      <div class="section">Your teams</div>
-      <div class="note">Used by the My teams filter on Calendar. Open a league to pick teams.</div>
-      ${teamDropdowns()}`;
+      </div>` : '<div class="note">Add a league to My leagues to set how often it shows.</div>'}`;
+    const teamsBody = `<div class="note">Used by the My teams filter on Calendar. Open a league to pick teams.</div>${teamDropdowns()}`;
+    const infoBtn = `<button type="button" class="info-btn" data-freq-info="1" aria-expanded="${view.freqInfo}" aria-label="What the sweep frequency levels mean">i</button>`;
+    return `${tray("leagues", "My leagues", leaguesBody)}
+      ${tray("start", "Opens first", startBody)}
+      ${tray("freq", "Sweep frequency", freqBody, view.trays.freq ? infoBtn : "")}
+      ${tray("teams", "My teams", teamsBody)}`;
   }
 
   // ---- Render ----
@@ -734,6 +743,8 @@
     if (dy) { view.day = dy.dataset.day; render(); return; }
     const st = e.target.closest("[data-start]");
     if (st) { prefs.start = st.dataset.start; savePrefs(); render(); return; }
+    const tr = e.target.closest("[data-tray]");
+    if (tr) { view.trays[tr.dataset.tray] = !view.trays[tr.dataset.tray]; render(); return; }
     const fi = e.target.closest("[data-freq-info]");
     if (fi) { view.freqInfo = !view.freqInfo; render(); return; }
     const fq = e.target.closest("[data-freq]");
