@@ -432,3 +432,6 @@ tr.out td { opacity:.55; }
 .intro-word { position:fixed; margin:0; color:#fff; white-space:nowrap; opacity:0; }
 .intro-broom { position:fixed; left:0; width:120px; height:120px; color:#1f9d55; }
 .intro-broom .ptr-broom { width:100%; height:100%; }
+.freq-row { display:flex; align-items:center; gap:12px; margin:0 0 10px; flex-wrap:wrap; }
+.freq-name { font:700 15px Barlow,sans-serif; min-width:130px; }
+.freq-row .seg { flex:1; min-width:260px; margin:0; }

@@ -34,16 +34,22 @@
   const leagueOf = key => LG[key];
 
   // ---- Preferences (one viewer's browser) ----
+  // How often each league shows in Sweeps: every day, big moments only, or season outlook only.
+  const FREQS = ["daily", "big", "outlook"];
+  const FREQ_NAMES = { daily: "Daily", big: "Big moments", outlook: "Outlook" };
+  function freqFor(lg) { return prefs.freq[lg] || "daily"; }
   function loadPrefs() {
     try {
       const p = JSON.parse(localStorage.getItem(PREFS_KEY));
       if (p && typeof p === "object") {
         const teams = (Array.isArray(p.teams) ? p.teams : []).map(t => (t.includes(":") ? t : "NFL:" + t));
         const start = ["digest", "scores", "calendar"].includes(p.start) ? p.start : "digest";
-        return { teams, hidden: Array.isArray(p.hidden) ? p.hidden : [], order: Array.isArray(p.order) ? p.order : [], start };
+        const freq = {};
+        if (p.freq && typeof p.freq === "object") for (const k of Object.keys(p.freq)) if (FREQS.includes(p.freq[k])) freq[k] = p.freq[k];
+        return { teams, hidden: Array.isArray(p.hidden) ? p.hidden : [], order: Array.isArray(p.order) ? p.order : [], start, freq };
       }
     } catch (e) { /* unavailable or corrupt */ }
-    return { teams: [], hidden: [], order: [], start: "digest" };
+    return { teams: [], hidden: [], order: [], start: "digest", freq: {} };
   }
   function savePrefs() {
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) { /* ignore */ }
@@ -261,7 +267,9 @@
       </a>`;
   }
   function screenDigest() {
-    const bullets = D.bullets.map((b, i) => `
+    // Each league's frequency decides which digest items it shows: daily = all, big = items marked big, outlook = items marked outlook.
+    const visible = D.bullets.filter(b => { const f = freqFor(b.league); return f === "daily" || (f === "big" ? b.big : b.outlook); });
+    const bullets = visible.map((b, i) => `
       <details class="bullet" style="--i:${i}">
         <summary>
           ${digestIcon(b.league)}
@@ -677,6 +685,9 @@
       <div class="seg" role="group" aria-label="Tab to open first">
         ${[["digest", "Sweeps"], ["scores", "Scores"], ["calendar", "Calendar"]].map(([k, n]) => `<button type="button" class="${prefs.start === k ? "on" : ""}" data-start="${k}">${n}</button>`).join("")}
       </div>
+      <div class="section">How often in Sweeps</div>
+      ${leagues().filter(L => leagueShown(L.key)).map(L => `<div class="freq-row"><span class="freq-name">${L.name}</span>
+        <div class="seg" role="group" aria-label="How often ${L.name} shows in Sweeps">${FREQS.map(f => `<button type="button" class="${freqFor(L.key) === f ? "on" : ""}" data-freq-league="${L.key}" data-freq="${f}">${FREQ_NAMES[f]}</button>`).join("")}</div></div>`).join("") || '<div class="note">Add a league to My leagues to set how often it shows.</div>'}
       <div class="section">Your teams</div>
       <div class="note">Used by the My teams filter on Calendar. Open a league to pick teams.</div>
       ${teamDropdowns()}`;
@@ -704,6 +715,8 @@
     if (e.target.closest("#lgbtn")) { leaguesOpen = !leaguesOpen; render(); return; }
     const st = e.target.closest("[data-start]");
     if (st) { prefs.start = st.dataset.start; savePrefs(); render(); return; }
+    const fq = e.target.closest("[data-freq]");
+    if (fq) { prefs.freq[fq.dataset.freqLeague] = fq.dataset.freq; savePrefs(); render(); return; }
     const t = e.target.closest("[data-team],[data-hide],[data-move],[data-league],[data-week],[data-filter],[data-cal],[data-calday],[data-gx],[data-today],[data-more],[data-mode]");
     if (!t) return;
     if (t.dataset.gx) {
