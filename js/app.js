@@ -96,7 +96,8 @@
     "CFB:IOWA": { color: "#ffcd00" },
     "CFB:WAKE": { color: "#d2b589" },
     "CFB:TEX": { logoWhite: true },
-    "CFB:UTAH": { logoWhite: true }
+    "CFB:UTAH": { logoWhite: true },
+    "CFB:ALA": { logoWhite: true }
   };
   const team = (L, a) => {
     const t = L.data.teams[a];
