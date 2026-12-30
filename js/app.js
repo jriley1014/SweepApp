@@ -115,6 +115,7 @@
     "CFB:KSU": { color: "#6d6e71" },
     "CFB:CAL": { color: "#fdb515" },
     "CFB:DUKE": { logoFilter: WHITE_FILTER },
+    "CFB:TCU": { logoFilter: WHITE_FILTER },
     "CBB:DUKE": { logoFilter: WHITE_FILTER },
     "CFB:TENN": { logoFilter: WHITE_FILTER },
     "CFB:TA&M": { color: "#ffffff" },
