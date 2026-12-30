@@ -203,9 +203,10 @@
       return r ? (r.w + r.t / 2) / Math.max(1, r.w + r.l + r.t) : 0.5;
     };
     const strength = x => pctOf(x.L, x.g.away) + pctOf(x.L, x.g.home);
-    const day = finals.filter(x => x.p.date === latest)
-      .sort((a, b) => strength(b) - strength(a))
-      .slice(0, 3);
+    // Up to six games from the latest day: every followed team's game first, then the strongest of the rest.
+    const ranked = finals.filter(x => x.p.date === latest).sort((a, b) => strength(b) - strength(a));
+    const mine = ranked.filter(x => followed(x.L.key, x.g.away) || followed(x.L.key, x.g.home));
+    const day = mine.concat(ranked.filter(x => !mine.includes(x))).slice(0, Math.max(6, mine.length));
     return `<div class="section">Water cooler</div>
       <div class="tiles-flat wc">${day.map((x, i) => calTile(x.L, x.g, x.p, i)).join("")}</div>`;
   }
