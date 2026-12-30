@@ -100,7 +100,9 @@
     "CFB:ALA": { logoColor: "#ffffff" },
     "CFB:ORE": { logoColor: "#fee123" },
     "NBA:HOU": { logoColor: "#ffffff" },
-    "NBA:TOR": { color: "#000000" }
+    "NBA:TOR": { color: "#000000" },
+    "NBA:UTAH": { color: "#f9a01b" },
+    "CFB:SMU": { color: "#0033a1" }
   };
   const team = (L, a) => {
     const t = L.data.teams[a];
