@@ -95,9 +95,12 @@
   const TEAM_TWEAKS = {
     "CFB:IOWA": { color: "#ffcd00" },
     "CFB:WAKE": { color: "#d2b589" },
-    "CFB:TEX": { logoWhite: true },
-    "CFB:UTAH": { logoWhite: true },
-    "CFB:ALA": { logoWhite: true }
+    "CFB:TEX": { logoColor: "#ffffff" },
+    "CFB:UTAH": { logoColor: "#ffffff" },
+    "CFB:ALA": { logoColor: "#ffffff" },
+    "CFB:ORE": { logoColor: "#fee123" },
+    "NBA:HOU": { logoColor: "#ffffff" },
+    "NBA:TOR": { color: "#000000" }
   };
   const team = (L, a) => {
     const t = L.data.teams[a];
@@ -156,7 +159,10 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function teamLogo(L, a, cls = "lg") {
     const t = team(L, a);
-    return t.logo ? `<img class="${cls}" src="${t.logo}" alt="${esc(t.name)}"${t.logoWhite ? ' style="filter:brightness(0) invert(1)"' : ""}>` : "";
+    if (!t.logo) return "";
+    // A recoloured logo is drawn as a mask in the chosen color.
+    if (t.logoColor) return `<span class="${cls} logo-tint" role="img" aria-label="${esc(t.name)}" style="background:${t.logoColor};-webkit-mask:url('${t.logo}') center / contain no-repeat;mask:url('${t.logo}') center / contain no-repeat"></span>`;
+    return `<img class="${cls}" src="${t.logo}" alt="${esc(t.name)}">`;
   }
   function leagueBadge(L) {
     return L.logo ? `<img class="lg" src="${L.logo}" alt="${L.name}">` : `<span class="txt-badge" style="background:${L.color}">${L.name}</span>`;
