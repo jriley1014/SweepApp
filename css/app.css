@@ -455,9 +455,10 @@ tr.out td { opacity:.55; }
 .tray-h .info-btn { border-color:#fff; color:#fff; }
 .tray-b { margin:0 0 12px; }
 .freq-head { display:grid; grid-template-columns:minmax(120px,1fr) repeat(3,minmax(64px,92px)); gap:8px; font:700 12px Barlow,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); padding:8px 0 4px; }
-.freq-head span:not(:first-child) { text-align:center; justify-self:center; }
-.freq-name img { height:36px; width:auto; max-width:150px; object-fit:contain; margin-left:10px; }
-.freq-name { padding-left:4px; }
+.freq-head { align-items:end; }
+.freq-head span { text-align:center; justify-self:center; line-height:1.2; }
+.freq-name img { height:36px; width:auto; max-width:150px; object-fit:contain; margin:0 auto; }
+.freq-name { padding-left:0; justify-content:center; }
 .sub { font:700 12px/1 Barlow,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:6px 2px 8px; }
 #scrollHint { position:absolute; left:0; right:0; bottom:72px; height:56px; z-index:9; pointer-events:none; opacity:0; transition:opacity .25s; background:linear-gradient(to bottom, transparent, color-mix(in srgb, var(--ink) 16%, transparent)); }
 body.more #scrollHint { opacity:1; }
