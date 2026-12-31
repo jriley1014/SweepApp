@@ -215,13 +215,16 @@ async function addCollegeTeams(cfg, teams) {
     for (const row of rows) {
       const t = row.team || {};
       const abbr = t.abbreviation;
-      if (!abbr || teams[abbr]) continue;
+      if (!abbr) continue;
+      // Same ESPN logo address the other schools use, when the list leaves the logo out.
+      const logo = (t.logos && t.logos[0] && t.logos[0].href) || (t.id ? `https://a.espncdn.com/i/teamlogos/ncaa/500/${t.id}.png` : null);
+      if (teams[abbr]) { if (!teams[abbr].logo && logo) teams[abbr].logo = logo; continue; }
       teams[abbr] = {
         id: t.id ? String(t.id) : undefined,
         name: t.shortDisplayName || t.name || abbr,
         color: t.color ? `#${t.color}` : "#555555",
         alt: t.alternateColor ? `#${t.alternateColor}` : "#333333",
-        logo: (t.logos && t.logos[0] && t.logos[0].href) || null,
+        logo,
         division: "",
         conf: "",
         d1: false
