@@ -496,7 +496,7 @@ body.more #scrollHint { opacity:1; }
 .lgstrip .lgt { flex:0 0 64px; width:64px; }
 .lgstrip .lgt-art { aspect-ratio:auto; height:44px; }
 /* Desktop: Sweep Frequency and Opens First don't need the full page width. */
-@media (min-width:900px) { .tray-freq, .tray-start { max-width:760px; } }
+@media (min-width:900px) { .tray { max-width:760px; } }
 
 /* The fade hints at more content below the phone tab bar; the desktop app has its tabs on top, so it is hidden there. */
 @media (min-width:900px) { #scrollHint { display:none; } }
