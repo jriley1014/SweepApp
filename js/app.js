@@ -124,7 +124,7 @@
     "NFL:NYJ": { logoFilter: WHITE_FILTER },
     // Logos that were hard to see on their own team color: keep the color, make the logo white.
     "CFB:AFA": { logoFilter: WHITE_FILTER }, "CFB:BUFF": { logoFilter: WHITE_FILTER }, "CFB:NEV": { logoFilter: WHITE_FILTER },
-    "CFB:IND": { logoFilter: WHITE_FILTER }, "CFB:MSU": { logoFilter: WHITE_FILTER }, "CFB:PSU": { logoFilter: WHITE_FILTER },
+    "CFB:IU": { logoFilter: WHITE_FILTER }, "CFB:MSU": { logoFilter: WHITE_FILTER }, "CFB:PSU": { logoFilter: WHITE_FILTER },
     "CFB:UCLA": { logoFilter: WHITE_FILTER }, "CFB:USU": { logoFilter: WHITE_FILTER },
     "NFL:NYG": { logoFilter: WHITE_FILTER }, "NBA:PHI": { logoFilter: WHITE_FILTER }, "NHL:TB": { logoFilter: WHITE_FILTER },
     "MLB:ATH": { logoFilter: WHITE_FILTER }, "MLB:STL": { logoFilter: WHITE_FILTER }, "MLB:LAD": { logoFilter: WHITE_FILTER },
