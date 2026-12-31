@@ -485,7 +485,7 @@ body.more #scrollHint { opacity:1; }
 .bk-tbd-d { font-size:12px; opacity:.75; margin-top:4px; }
 /* Completed rounds: small scorebugs. */
 .bk-col.done { flex:0 0 130px; }
-.bk-col.done .tile { zoom:.8; }
+/* Completed rounds keep the same tile height so each row lines up with the round it feeds. */
 .bk-col.done .bk-title { opacity:.7; }
 
 @media (min-width:900px) { .bk-col.done { flex-basis:150px; } }

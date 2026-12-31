@@ -327,6 +327,21 @@
       const slot = `<div class="bk-tbd"><div class="bk-tbd-t">TBD</div><div class="bk-tbd-d">${esc(dayLabel(c.when))}${c.end && c.end !== c.when ? " – " + esc(dayLabel(c.end)) : ""}</div></div>`;
       return Array.from({ length: n }, () => slot).join("");
     };
+    // Each round is lined up with the round it feeds: a finished game sits beside the game its winner plays in.
+    all.forEach(c => c.games.sort(byTime));
+    const winnerOf = g => (isFinal(g) && g.awayScore != null && g.homeScore != null && g.awayScore !== g.homeScore)
+      ? (g.awayScore > g.homeScore ? g.away : g.home) : null;
+    for (let i = all.length - 2; i >= 0; i--) {
+      const prev = all[i], next = all[i + 1];
+      if (!prev.games.length || !next.games.length) continue;
+      const feeds = prev.games.slice();
+      const ordered = [];
+      next.games.forEach(ng => {
+        const idx = feeds.findIndex(p => { const w = winnerOf(p); return w && (w === ng.away || w === ng.home); });
+        if (idx >= 0) ordered.push(feeds.splice(idx, 1)[0]);
+      });
+      prev.games = ordered.concat(feeds);
+    }
     // The round being played now (or the next one) gets a gold band.
     const curIdx = (() => {
       const live = all.findIndex(c => c.when && c.when <= today && c.end >= today);
@@ -338,7 +353,7 @@
     const isDone = c => c.games.length > 0 && c.games.every(isFinal);
     const columns = all.map((c, ci) => `<div class="bk-col ${ci === curIdx ? "current" : ""} ${isDone(c) ? "done" : ""}">
         <div class="bk-title">${esc(c.name)}</div>
-        ${c.games.length ? c.games.sort(byTime).map((g, i) => calTile(lg, g, parseWhen(lg, g.when), i, true)).join("") : tbdSlots(c)}
+        ${c.games.length ? c.games.map((g, i) => calTile(lg, g, parseWhen(lg, g.when), i, true)).join("") : tbdSlots(c)}
       </div>`).join("");
     return `<div class="bk-head">College Football Playoff Bracket</div><div class="bk-cols">${columns}</div>`;
   }
