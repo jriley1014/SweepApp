@@ -793,7 +793,7 @@
     // Settings groups fold into trays: tap a title to open or close it.
     const tray = (k, title, body, extra = "") => {
       const open = !!view.trays[k];
-      return `<div class="tray ${open ? "open" : ""}">
+      return `<div class="tray tray-${k} ${open ? "open" : ""}">
         <div class="tray-h" data-tray="${k}" role="button" tabindex="0" aria-expanded="${open}"><span class="tray-t">${title}</span>${extra}<i class="tray-arrow" aria-hidden="true">${open ? "&#9652;" : "&#9662;"}</i></div>
         ${open ? `<div class="tray-b">${body}</div>` : ""}
       </div>`;
