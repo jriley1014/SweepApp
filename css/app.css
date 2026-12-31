@@ -518,3 +518,12 @@ body.more #scrollHint { opacity:1; }
 
 /* Desktop: the time, date and Final label on scorebugs (Sweeps and Calendar) are larger. */
 @media (min-width:900px) { .tf { font-size:14px; padding:5px 10px; border-radius:8px; letter-spacing:.04em; } }
+/* Desktop Sweeps: the water cooler fills the height of the headlines column, and the Next Big Event games use the Scores strips. */
+@media (min-width:900px) {
+  .dgst-cols { align-items:stretch; }
+  .dgst-side { display:flex; flex-direction:column; }
+  .dgst-side .tiles-flat.wc { flex:1; grid-auto-rows:1fr; align-content:stretch; gap:8px 14px; }
+  .dgst-side .tiles-flat.wc .tile { height:100%; zoom:1; display:flex; flex-direction:column; }
+  .dgst-side .tiles-flat.wc .tile .tb { flex:1; }
+  .dgst-event .evgrid { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
+}

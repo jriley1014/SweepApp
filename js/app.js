@@ -296,7 +296,8 @@
     const isCFP = /CFP|playoff/i.test(e.name);
     const games = lg && lg.hasData && lg.data ? lg.data.games.filter(g => { const d = parseWhen(lg, g.when).date; return d && d >= e.when && d <= last && (!isCFP || g.playoff); }) : [];
     const n = games.length, cols = n <= 2 ? 1 : n === 4 ? 2 : 3;
-    const tiles = games.length ? `<div class="tiles-flat wc" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${games.map((g, i) => calTile(lg, g, parseWhen(lg, g.when), i, true)).join("")}</div>` : "";
+    // Same strips as the Scores tab, with dates shown.
+    const tiles = games.length ? `<div class="grid evgrid">${games.map((g, i) => strip(lg, g, parseWhen(lg, g.when), i, true)).join("")}</div>` : "";
     return `<div class="section">Next Big Event</div>
       <article class="ev-card next-event">${media}<div class="ev-over"><b>${esc(e.name)}</b><span>${range}</span></div>${isCFP ? '<a class="bracket-btn" href="#bracket">Bracket</a>' : ""}</article>${tiles}`;
   }
