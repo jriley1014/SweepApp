@@ -507,3 +507,6 @@ body.more #scrollHint { opacity:1; }
 @media (min-width:900px) {
   .freq-head, .freq-row { grid-template-columns:minmax(120px,160px) repeat(3,92px); justify-content:start; }
 }
+
+/* Rounds without the gold band start at the same height as the band (2px border + 10px padding), so the first game lines up across rounds. */
+.bk-col:not(.current) { padding-top:12px; }
