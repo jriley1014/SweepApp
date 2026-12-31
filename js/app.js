@@ -259,6 +259,9 @@
     });
     if (!finals.length) return "";
     const latest = finals.reduce((m, x) => (x.p.date > m ? x.p.date : m), "");
+    // Look back up to three days so the list fills to six even when the latest day has fewer games.
+    const floor = addDays(latest, -2);
+    const recent = finals.filter(x => x.p.date >= floor);
     // Win percentage per team in its league; both teams' percentages make the game's strength.
     const recs = new Map();
     const pctOf = (L, abbr) => {
@@ -267,8 +270,8 @@
       return r ? (r.w + r.t / 2) / Math.max(1, r.w + r.l + r.t) : 0.5;
     };
     const strength = x => pctOf(x.L, x.g.away) + pctOf(x.L, x.g.home);
-    // Up to six games from the latest day: every followed team's game first, then the strongest of the rest.
-    const ranked = finals.filter(x => x.p.date === latest).sort((a, b) => strength(b) - strength(a));
+    // Up to six games: every followed team's game first, then the rest; newest day first, strongest first within a day.
+    const ranked = recent.slice().sort((a, b) => (a.p.date === b.p.date ? strength(b) - strength(a) : (a.p.date < b.p.date ? 1 : -1)));
     const mine = ranked.filter(x => followed(x.L.key, x.g.away) || followed(x.L.key, x.g.home));
     const day = mine.concat(ranked.filter(x => !mine.includes(x))).slice(0, Math.max(6, mine.length));
     return `<div class="section">Water cooler <button type="button" class="link-btn" data-go-yesterday="1" aria-label="See yesterday's scores">Yesterday &rarr;</button></div>
