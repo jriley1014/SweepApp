@@ -515,3 +515,6 @@ body.more #scrollHint { opacity:1; }
 @media (max-width:899px) {
   .lgstrip { margin:0 -16px 6px; padding:6px 16px 10px; scroll-padding-left:16px; scroll-snap-type:none; }
 }
+
+/* Desktop: the time, date and Final label on scorebugs (Sweeps and Calendar) are larger. */
+@media (min-width:900px) { .tf { font-size:14px; padding:5px 10px; border-radius:8px; letter-spacing:.04em; } }
