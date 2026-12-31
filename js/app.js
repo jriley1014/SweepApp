@@ -422,10 +422,10 @@
     const group = (label, list) => list.length ? `<div class="cg"><span class="cgl">${label}</span>${list.map(L => leagueTile(L, current)).join("")}</div>` : "";
     return allTile + group("Pro", pro) + (pro.length && more.length ? '<span class="csep"></span>' : "") + group("College & more", more);
   }
+  // League tiles in one row that scrolls sideways: All first, then each followed league.
   function leaguePicker() {
-    const cur = view.league === "ALL" ? ALL : leagues().find(L => L.key === view.league) || LEAGUES[0];
-    const btn = `<button type="button" class="cbtn ${leaguesOpen ? "open" : ""}" id="lgbtn" aria-expanded="${leaguesOpen}" aria-controls="lgrow"><span class="lgt-art">${cur.logo ? `<img src="${cur.logo}" alt="">` : `<span class="lgt-txt" style="background:${cur.color}">${cur.name}</span>`}</span><span class="cbtn-name">${cur.name}${cur.hasData ? "" : " · soon"}</span><i aria-hidden="true">▼</i></button>`;
-    return `${btn}<div class="lgrow ${leaguesOpen ? "open" : ""}" id="lgrow" role="group" aria-label="Leagues">${leagueTiles(view.league, true)}</div>`;
+    const shown = leagues().filter(L => leagueShown(L.key));
+    return `<div class="lgstrip" role="group" aria-label="Leagues">${[ALL, ...shown].map(L => leagueTile(L, view.league)).join("")}</div>`;
   }
 
   // Offseason card: the champion from the last postseason game, and a countdown to the next regular-season game.
