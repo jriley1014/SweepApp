@@ -500,3 +500,10 @@ body.more #scrollHint { opacity:1; }
 
 /* The fade hints at more content below the phone tab bar; the desktop app has its tabs on top, so it is hidden there. */
 @media (min-width:900px) { #scrollHint { display:none; } }
+/* Settings: "Soon" leagues are greyed out with a tag over the middle of the logo. */
+.ltile-art { position:relative; }
+.ltile-art.soon > img, .ltile-art.soon > .lgt-txt { filter:grayscale(1); opacity:.4; }
+.soon-tag { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,.72); color:#fff; font:800 11px/1 Barlow,sans-serif; letter-spacing:.08em; text-transform:uppercase; padding:4px 7px; border-radius:6px; white-space:nowrap; pointer-events:none; }
+@media (min-width:900px) {
+  .freq-head, .freq-row { grid-template-columns:minmax(120px,160px) repeat(3,92px); justify-content:start; }
+}

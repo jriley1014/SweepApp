@@ -781,8 +781,8 @@
           <button type="button" data-move="${L.key}" data-dir="1" aria-label="Move ${L.name} later" ${move.last ? "disabled" : ""}>&#9654;</button>
         </div>` : "";
       return `<div class="ltile ${move ? "mv" : ""}">
-        <div class="ltile-art">${art}</div>
-        <div class="ltile-name">${L.name}${L.hasData ? "" : "<small>soon</small>"}</div>
+        <div class="ltile-art ${L.hasData ? "" : "soon"}">${art}${L.hasData ? "" : '<span class="soon-tag">Soon</span>'}</div>
+        <div class="ltile-name">${L.name}</div>
         ${arrows}
         <button type="button" class="ltile-btn ${shown ? "minus" : "plus"}" data-hide="${L.key}"
           aria-label="${shown ? "Remove" : "Add"} ${L.name} ${shown ? "from" : "to"} my leagues">${shown ? "&minus;" : "+"}</button>
@@ -801,8 +801,7 @@
     const leaguesBody = `
       <div class="sub">My leagues</div>
       ${mine.length ? `<div class="ltile-grid">${mine.map((L, i) => tile(L, { first: i === 0, last: i === mine.length - 1 })).join("")}</div>` : '<div class="note">Add a league below to see it here.</div>'}
-      <div class="sub">Additional leagues</div>
-      ${extra.length ? `<div class="ltile-grid">${extra.map(tile).join("")}</div>` : '<div class="note">All leagues are in My leagues.</div>'}`;
+      ${extra.length ? `<div class="sub">Additional leagues</div><div class="ltile-grid">${extra.map(tile).join("")}</div>` : ""}`;
     const startBody = `<div class="seg" role="group" aria-label="Tab to open first">
         ${[["digest", "Sweeps"], ["scores", "Scores"], ["calendar", "Calendar"]].map(([k, n]) => `<button type="button" class="${prefs.start === k ? "on" : ""}" data-start="${k}"><span class="start-ico">${ICON[k]}</span>${n}</button>`).join("")}
       </div>`;
