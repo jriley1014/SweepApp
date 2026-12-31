@@ -152,7 +152,7 @@ nav a.tab:active { opacity:.6; }
   nav a.tab .ni, nav a.tab .ni svg { width:20px; height:20px; }
   nav a.tab.on { color:var(--green); }
   nav a.tab.on::before { top:auto; bottom:-1px; left:12px; right:12px; height:3px; width:auto; border-radius:3px 3px 0 0; }
-  main.content { order:3; min-height:0; padding:24px 36px 40px; }
+  main.content { order:3; min-height:0; padding:24px 64px 40px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); column-gap:16px; align-items:start; }
   .grid.c3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .grid .bullet { margin-bottom:10px; }
