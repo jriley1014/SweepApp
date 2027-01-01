@@ -3,45 +3,35 @@
 // "big" marks a big moment (trade, season milestone, playoffs, championship, end of season).
 // "outlook" marks a bullet about a season start, playoff start, or championship.
 window.SWEEP_DIGEST = {
-  date: "2026-12-31",
-  updated: "Checked Dec 31, 2026",
+  date: "2027-01-01",
+  updated: "Checked Jan 1, 2027",
   bullets: [
     {
-      headline: "Auburn beat Louisville 61-17 in the Gator Bowl",
+      headline: "Utah beat Miami 35-18 in the Fiesta Bowl to reach the CFP semifinals",
       league: "CFB",
-      summary: "The Gator Bowl was played Wednesday, Dec. 30.",
-      details: "NCAA.com's Dec. 30, 2026 bowl schedule and scores page lists the Gator Bowl final as Auburn 61, Louisville 17.",
-      source: "NCAA.com",
-      url: "https://ncaa.com/news/football/article/2026-12-28/2026-27-college-football-bowl-game-schedule-scores-tv-channels-times",
+      summary: "The College Football Playoff quarterfinal was played Wednesday, Dec. 30.",
+      details: "Utah Athletics' Dec. 30, 2026 game story reports Utah 35, No. 7 Miami 18 in the Vrbo Fiesta Bowl, a CFP quarterfinal. Yahoo Sports reports the same 35-18 final.",
+      source: "Utah Athletics",
+      url: "https://utahutes.com/news/2026/12/30/utah-football-wins-cfp-quarterfinal-at-vrbo-fiesta-bowl",
+      dated: true,
+      big: true
+    },
+    {
+      headline: "Auburn beat Louisville 61-17 in the Gator Bowl, with Byrum Brown accounting for five touchdowns",
+      league: "CFB",
+      summary: "The Gator Bowl was played Wednesday, Dec. 30, in Jacksonville.",
+      details: "KSL's Dec. 30, 2026 game story reports No. 23 Auburn 61, Louisville 17, with Byrum Brown accounting for 383 yards and five touchdowns.",
+      source: "KSL",
+      url: "https://www.ksl.com/article/51655605/byrum-brown-accounts-for-383-yards-and-5-tds-as-no-23-auburn-pummels-louisville-in-gator-bowl",
       dated: true
     },
     {
       headline: "Penn State beat Kentucky 27-20 in the Music City Bowl",
       league: "CFB",
-      summary: "The Music City Bowl was played Wednesday, Dec. 30.",
-      details: "NCAA.com's Dec. 30, 2026 bowl schedule and scores page lists the Music City Bowl final as Penn State 27, Kentucky 20.",
-      source: "NCAA.com",
-      url: "https://ncaa.com/news/football/article/2026-12-28/2026-27-college-football-bowl-game-schedule-scores-tv-channels-times",
-      dated: true
-    },
-    {
-      headline: "College Football Playoff quarterfinals open with Utah vs. Miami (FL) in the Fiesta Bowl",
-      league: "CFB",
-      summary: "The Fiesta Bowl kicks off at 7:30 p.m. ET on Wednesday, Dec. 30, on TNT, truTV and HBO Max.",
-      details: "NCAA.com lists No. 2 Utah vs. No. 7 Miami (FL) as the first CFP quarterfinal, Wednesday, Dec. 30, at 7:30 p.m. ET. This is a scheduled game, not a confirmed result.",
-      source: "NCAA.com",
-      url: "https://ncaa.com/news/football/article/2026-12-28/2026-27-college-football-bowl-game-schedule-scores-tv-channels-times",
-      dated: true,
-      big: true,
-      outlook: true
-    },
-    {
-      headline: "Iowa and Notre Dame meet in the Cotton Bowl on Friday, Jan. 1",
-      league: "CFB",
-      summary: "The Cotton Bowl kicks off at noon ET on Friday, Jan. 1.",
-      details: "NCAA.com's Dec. 30, 2026 bowl schedule page lists No. 3 Notre Dame vs. No. 11 Iowa in the Cotton Bowl, Friday, Jan. 1, at noon ET. No network is listed on that page.",
-      source: "NCAA.com",
-      url: "https://ncaa.com/news/football/article/2026-12-28/2026-27-college-football-bowl-game-schedule-scores-tv-channels-times",
+      summary: "The Music City Bowl was played Wednesday, Dec. 30, in Nashville.",
+      details: "CBS Sports' game tracker for the Dec. 30, 2026 Music City Bowl marks the game final with Penn State 27, Kentucky 20.",
+      source: "CBS Sports",
+      url: "https://www.cbssports.com/college-football/gametracker/NCAAF_20261230_PSU@UK/",
       dated: true
     }
   ]
