@@ -247,21 +247,18 @@
   // Water cooler: the latest day with finished games, ranked by how good both teams' records are.
   function waterCooler() {
     const finals = [];
-    // Pro leagues only: the water cooler is about the big games people talk about.
-    const PRO = ["NFL", "NBA", "NHL", "MLB"];
+    // Always the previous calendar day, across every league the user shows.
+    const yday = addDays(todayStr(), -1);
     leagues().forEach(L => {
-      if (!L.hasData || !leagueShown(L.key) || !PRO.includes(L.key)) return;
+      if (!L.hasData || !leagueShown(L.key)) return;
       L.data.games.forEach(g => {
         if (!isFinal(g) || g.awayScore == null || g.homeScore == null) return;
         const p = parseWhen(L, g.when);
         if (p.date) finals.push({ L, g, p });
       });
     });
-    if (!finals.length) return "";
-    const latest = finals.reduce((m, x) => (x.p.date > m ? x.p.date : m), "");
-    // Look back up to three days so the list fills to six even when the latest day has fewer games.
-    const floor = addDays(latest, -2);
-    const recent = finals.filter(x => x.p.date >= floor);
+    const recent = finals.filter(x => x.p.date === yday);
+    if (!recent.length) return "";
     // Win percentage per team in its league; both teams' percentages make the game's strength.
     const recs = new Map();
     const pctOf = (L, abbr) => {
