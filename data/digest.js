@@ -3,35 +3,43 @@
 // "big" marks a big moment (trade, season milestone, playoffs, championship, end of season).
 // "outlook" marks a bullet about a season start, playoff start, or championship.
 window.SWEEP_DIGEST = {
-  date: "2027-01-01",
-  updated: "Checked Jan 1, 2027",
+  date: "2027-01-02",
+  updated: "Checked Jan 2, 2027",
   bullets: [
     {
-      headline: "Utah beat Miami 35-18 in the Fiesta Bowl to reach the CFP semifinals",
+      headline: "Notre Dame beat Iowa 34-21 in the Cotton Bowl to reach the CFP semifinals",
       league: "CFB",
-      summary: "The College Football Playoff quarterfinal was played Wednesday, Dec. 30.",
-      details: "Utah Athletics' Dec. 30, 2026 game story reports Utah 35, No. 7 Miami 18 in the Vrbo Fiesta Bowl, a CFP quarterfinal. Yahoo Sports reports the same 35-18 final.",
-      source: "Utah Athletics",
-      url: "https://utahutes.com/news/2026/12/30/utah-football-wins-cfp-quarterfinal-at-vrbo-fiesta-bowl",
-      dated: true,
-      big: true
-    },
-    {
-      headline: "Auburn beat Louisville 61-17 in the Gator Bowl, with Byrum Brown accounting for five touchdowns",
-      league: "CFB",
-      summary: "The Gator Bowl was played Wednesday, Dec. 30, in Jacksonville.",
-      details: "KSL's Dec. 30, 2026 game story reports No. 23 Auburn 61, Louisville 17, with Byrum Brown accounting for 383 yards and five touchdowns.",
-      source: "KSL",
-      url: "https://www.ksl.com/article/51655605/byrum-brown-accounts-for-383-yards-and-5-tds-as-no-23-auburn-pummels-louisville-in-gator-bowl",
+      summary: "The College Football Playoff quarterfinal was played Friday, Jan. 1, in Arlington, Texas.",
+      details: "The College Football Playoff's Jan. 1, 2027 recap of the Goodyear Cotton Bowl Classic reports No. 3 Notre Dame 34, No. 11 Iowa 21. ESPN's final score page lists the same result.",
+      source: "College Football Playoff",
+      url: "https://collegefootballplayoff.com/sports/2027/1/1/QF-cotton-recap",
       dated: true
     },
     {
-      headline: "Penn State beat Kentucky 27-20 in the Music City Bowl",
+      headline: "Georgia beat BYU 31-15 in the Peach Bowl, a CFP quarterfinal",
       league: "CFB",
-      summary: "The Music City Bowl was played Wednesday, Dec. 30, in Nashville.",
-      details: "CBS Sports' game tracker for the Dec. 30, 2026 Music City Bowl marks the game final with Penn State 27, Kentucky 20.",
-      source: "CBS Sports",
-      url: "https://www.cbssports.com/college-football/gametracker/NCAAF_20261230_PSU@UK/",
+      summary: "The Peach Bowl was played Friday, Jan. 1, in Atlanta.",
+      details: "Deseret News reports Georgia 31, BYU 15 in the Peach Bowl on Jan. 1, 2027. The article says a blocked punt early in the second quarter gave Georgia a touchdown.",
+      source: "Deseret News",
+      url: "https://www.deseret.com/sports/2027/01/01/byu-cougars-georgia-bulldogs-peach-bowl-3-takeaways/",
+      dated: true
+    },
+    {
+      headline: "Oklahoma City beat Miami 114-109 on New Year's Day",
+      league: "NBA",
+      summary: "The game was played Friday, Jan. 1, at Paycom Center in Oklahoma City.",
+      details: "ESPN's recap of the Jan. 1, 2027 game reports the Oklahoma City Thunder 114, Miami Heat 109.",
+      source: "ESPN",
+      url: "https://africa.espn.com/nba/recap/_/gameId/401910233",
+      dated: true
+    },
+    {
+      headline: "Dallas beat Houston 114-104 on New Year's Day",
+      league: "NBA",
+      summary: "The game was played Friday, Jan. 1, 2027.",
+      details: "ESPN's recap of the Jan. 1, 2027 game reports the Dallas Mavericks 114, Houston Rockets 104. The page byline shows a conflicting year, but the title and metadata say Jan. 1, 2027.",
+      source: "ESPN",
+      url: "https://www.espn.com/nba/recap?gameId=401910239",
       dated: true
     }
   ]
